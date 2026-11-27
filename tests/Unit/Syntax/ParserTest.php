@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Mezinn\ExpressionCalculator\Syntax\Ast\BinaryOperation;
+use Mezinn\ExpressionCalculator\Syntax\Ast\FunctionCall;
 use Mezinn\ExpressionCalculator\Syntax\Ast\Node;
 use Mezinn\ExpressionCalculator\Syntax\Parser;
 use Mezinn\ExpressionCalculator\Syntax\Span;
@@ -122,6 +123,26 @@ describe('comparisons and logic', function (): void {
     ]);
 });
 
+describe('function calls', function (): void {
+    it('parses calls with any number of arguments', function (string $expression, string $tree): void {
+        expect(SExpression::parse($expression))->toBe($tree);
+    })->with([
+        ['pi()', '(pi())'],
+        ['abs(x)', '(abs() x)'],
+        ['round(price * 1.19, 2)', '(round() (* price 1.19) 2)'],
+        ['max(a, b, c, d)', '(max() a b c d)'],
+        ['max(min(a, b), c)', '(max() (min() a b) c)'],
+        ['f(a ? b : c, not d)', '(f() (? a b c) (not d))'],
+        ['round (x)', '(round() x)'],
+        ['-abs(x) ^ 2', '(- (^ (abs() x) 2))'],
+        ['a * f(b) + 1', '(+ (* a (f() b)) 1)'],
+    ]);
+
+    it('tells a call from a variable by the parenthesis', function (): void {
+        expect(SExpression::parse('round + round(round)'))->toBe('(+ round (round() round))');
+    });
+});
+
 describe('spans', function (): void {
     it('covers the parentheses around the operands', function (): void {
         $node = Parser::parse('(a + b) * c');
@@ -139,6 +160,15 @@ describe('spans', function (): void {
     it('covers conditionals from the condition to the else branch', function (): void {
         expect(Parser::parse('(a) ? b : (c)')->span())->toEqual(new Span(0, 13));
     });
+
+    it('covers calls from the name to the closing parenthesis', function (): void {
+        $node = Parser::parse('1 + max(a, b)');
+        assert($node instanceof BinaryOperation && $node->right instanceof FunctionCall);
+
+        expect($node->right->span())->toEqual(new Span(4, 13))
+            ->and($node->right->nameSpan())->toEqual(new Span(4, 7));
+    });
+
 });
 
 describe('syntax errors', function (): void {
@@ -159,6 +189,9 @@ describe('syntax errors', function (): void {
         'missing else' => ['a ? b :', 'Expected a number, a name, true, false or "(" but found the end of the expression at column 8.', 8],
         'not after a tight operator' => ['a == not b', 'Unexpected "not" after an operator that binds more tightly at column 6. Put the negation in parentheses.', 6],
         'not after arithmetic' => ['1 + !a', 'Unexpected "!" after an operator that binds more tightly at column 5.', 5],
+        'unclosed call' => ['max(a, b', 'Expected "," or ")" in the call to max() but found the end of the expression at column 9.', 9],
+        'missing comma' => ['max(a b)', 'Expected "," or ")" in the call to max() but found "b" at column 7.', 7],
+        'trailing comma' => ['max(a,)', 'Expected a number, a name, true, false or "(" but found ")" at column 7.', 7],
         'too many digits' => [str_repeat('9', 1001), 'Numbers may have at most 1000 digits at column 1.', 1],
     ]);
 

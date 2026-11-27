@@ -11,6 +11,7 @@ use Mezinn\ExpressionCalculator\Syntax\Ast\BinaryOperation;
 use Mezinn\ExpressionCalculator\Syntax\Ast\BinaryOperator;
 use Mezinn\ExpressionCalculator\Syntax\Ast\BooleanLiteral;
 use Mezinn\ExpressionCalculator\Syntax\Ast\Conditional;
+use Mezinn\ExpressionCalculator\Syntax\Ast\FunctionCall;
 use Mezinn\ExpressionCalculator\Syntax\Ast\Node;
 use Mezinn\ExpressionCalculator\Syntax\Ast\NumberLiteral;
 use Mezinn\ExpressionCalculator\Syntax\Ast\Precedence;
@@ -122,7 +123,9 @@ final class Parser
             TokenType::Number => $this->number($token),
             TokenType::True => new BooleanLiteral(true, $token->span),
             TokenType::False => new BooleanLiteral(false, $token->span),
-            TokenType::Name => new Variable($token->text, $token->span),
+            TokenType::Name => $this->peek()->type === TokenType::LeftParenthesis
+                ? $this->call($token)
+                : new Variable($token->text, $token->span),
             TokenType::LeftParenthesis => $this->group($token),
             TokenType::Minus => $this->unary(UnaryOperator::Negate, $token, Precedence::Prefix),
             TokenType::Plus => $this->unary(UnaryOperator::Identity, $token, Precedence::Prefix),
@@ -152,6 +155,29 @@ final class Parser
         }
 
         return $inner;
+    }
+
+    private function call(Token $name): FunctionCall
+    {
+        $this->advance();
+        $arguments = [];
+
+        if ($this->peek()->type === TokenType::RightParenthesis) {
+            $this->advance();
+
+            return new FunctionCall($name->text, $arguments, $this->spanFrom($name->span->start));
+        }
+
+        do {
+            $arguments[] = $this->expression(Precedence::Conditional->value);
+            $separator = $this->advance();
+        } while ($separator->type === TokenType::Comma);
+
+        if ($separator->type !== TokenType::RightParenthesis) {
+            throw SyntaxError::unexpectedToken($this->expression, $separator, sprintf('"," or ")" in the call to %s()', $name->text));
+        }
+
+        return new FunctionCall($name->text, $arguments, $this->spanFrom($name->span->start));
     }
 
     /**
