@@ -23,6 +23,7 @@
         "brick/math": "^1.0"
     },
     "require-dev": {
+        "ext-bcmath": "*",
         "deptrac/deptrac": "^4.0",
         "laravel/pint": "^1.25",
         "pestphp/pest": "^4.0",
