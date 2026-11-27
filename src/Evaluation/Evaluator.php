@@ -7,6 +7,7 @@ namespace Mezinn\ExpressionCalculator\Evaluation;
 use Mezinn\ExpressionCalculator\Exception\CalculatorException;
 use Mezinn\ExpressionCalculator\Functions\FunctionRegistry;
 use Mezinn\ExpressionCalculator\Functions\InvalidArgument;
+use Mezinn\ExpressionCalculator\Money\CurrencyMismatch;
 use Mezinn\ExpressionCalculator\Money\Money;
 use Mezinn\ExpressionCalculator\Number\Decimal;
 use Mezinn\ExpressionCalculator\Number\InvalidOperation;
@@ -69,19 +70,19 @@ final readonly class Evaluator implements NodeVisitor
             ?? throw UnknownVariable::at($this->expression, $node, $this->variables->names());
     }
 
-    public function visitUnary(UnaryOperation $node): Decimal|bool
+    public function visitUnary(UnaryOperation $node): Decimal|Money|bool
     {
         $operand = $node->operand->accept($this);
 
         return match (true) {
             $node->operator === UnaryOperator::Not && is_bool($operand) => ! $operand,
-            $node->operator === UnaryOperator::Negate && $operand instanceof Decimal => $operand->negated(),
-            $node->operator === UnaryOperator::Identity && $operand instanceof Decimal => $operand,
+            $node->operator === UnaryOperator::Negate && ! is_bool($operand) => $operand->negated(),
+            $node->operator === UnaryOperator::Identity && ! is_bool($operand) => $operand,
             default => throw TypeMismatch::unary($this->expression, $node, $node->operator, $operand),
         };
     }
 
-    public function visitBinary(BinaryOperation $node): Decimal|bool
+    public function visitBinary(BinaryOperation $node): Decimal|Money|bool
     {
         if ($node->operator === BinaryOperator::And || $node->operator === BinaryOperator::Or) {
             return $this->logical($node);
@@ -155,7 +156,7 @@ final readonly class Evaluator implements NodeVisitor
         return $right;
     }
 
-    private function apply(BinaryOperation $node, Decimal|Money|bool $left, Decimal|Money|bool $right): Decimal|bool
+    private function apply(BinaryOperation $node, Decimal|Money|bool $left, Decimal|Money|bool $right): Decimal|Money|bool
     {
         $operator = $node->operator;
 
@@ -165,6 +166,10 @@ final readonly class Evaluator implements NodeVisitor
 
         if ($left instanceof Decimal && $right instanceof Decimal) {
             return $this->numbers($node, $left, $right);
+        }
+
+        if ($left instanceof Money || $right instanceof Money) {
+            return $this->money($node, $left, $right);
         }
 
         throw TypeMismatch::binary($this->expression, $node, $operator, $left, $right);
@@ -188,6 +193,45 @@ final readonly class Evaluator implements NodeVisitor
     }
 
     /**
+     * Money adds to, subtracts from and compares with money in the same currency, and multiplies
+     * and divides by numbers. Money divided by money is the ratio of the amounts, a number.
+     *
+     * @throws CurrencyMismatch
+     */
+    private function money(BinaryOperation $node, Decimal|Money|bool $left, Decimal|Money|bool $right): Decimal|Money|bool
+    {
+        $operator = $node->operator;
+
+        if ($left instanceof Money && $right instanceof Money) {
+            return match ($operator) {
+                BinaryOperator::Add => $left->plus($right),
+                BinaryOperator::Subtract => $left->minus($right),
+                BinaryOperator::Divide => $this->context->divide($left->amount(), $this->sameCurrency($left, $right)->amount()),
+                BinaryOperator::Less => $left->isLessThan($right),
+                BinaryOperator::LessOrEqual => $left->isLessThanOrEqualTo($right),
+                BinaryOperator::Greater => $left->isGreaterThan($right),
+                BinaryOperator::GreaterOrEqual => $left->isGreaterThanOrEqualTo($right),
+                default => throw TypeMismatch::binary($this->expression, $node, $operator, $left, $right),
+            };
+        }
+
+        return match (true) {
+            $operator === BinaryOperator::Multiply && $left instanceof Money && $right instanceof Decimal => $left->multipliedBy($right),
+            $operator === BinaryOperator::Multiply && $left instanceof Decimal && $right instanceof Money => $right->multipliedBy($left),
+            $operator === BinaryOperator::Divide && $left instanceof Money && $right instanceof Decimal => $left->dividedBy($right, $this->context),
+            default => throw TypeMismatch::binary($this->expression, $node, $operator, $left, $right),
+        };
+    }
+
+    /**
+     * @throws CurrencyMismatch
+     */
+    private function sameCurrency(Money $left, Money $right): Money
+    {
+        return $left->isSameCurrencyAs($right) ? $right : throw CurrencyMismatch::between($left->currency(), $right->currency());
+    }
+
+    /**
      * Values of the same type compare by value: 1.0 equals 1, 19.990 EUR equals 19.99 EUR. Comparing
      * values of different types is an error rather than false, because it is always a mistake.
      */
@@ -195,6 +239,7 @@ final readonly class Evaluator implements NodeVisitor
     {
         return match (true) {
             $left instanceof Decimal && $right instanceof Decimal => $left->isEqualTo($right),
+            $left instanceof Money && $right instanceof Money => $left->isEqualTo($right),
             is_bool($left) && is_bool($right) => $left === $right,
             default => throw TypeMismatch::binary($this->expression, $node, $node->operator, $left, $right),
         };

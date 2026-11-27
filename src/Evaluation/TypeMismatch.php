@@ -24,10 +24,13 @@ final class TypeMismatch extends UnexpectedValueException implements SourceError
 
     public static function binary(string $expression, Node $node, BinaryOperator $operator, Decimal|Money|bool $left, Decimal|Money|bool $right): self
     {
+        $mixesMoneyWithNumber = ($left instanceof Money && $right instanceof Decimal) || ($left instanceof Decimal && $right instanceof Money);
+
         return new self(
             sprintf('Cannot use "%s" with %s and %s', $operator->symbol(), Type::of($left)->phrase(), Type::of($right)->phrase()),
             $expression,
             $node->span(),
+            hint: $mixesMoneyWithNumber ? 'Money adds to and compares with money only; numbers can multiply or divide it.' : null,
         );
     }
 
