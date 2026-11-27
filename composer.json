@@ -23,6 +23,7 @@
         "brick/math": "^1.0"
     },
     "require-dev": {
+        "deptrac/deptrac": "^4.0",
         "laravel/pint": "^1.25",
         "pestphp/pest": "^4.0",
         "phpstan/phpstan": "^2.1",
@@ -53,12 +54,16 @@
         "analyse": [
             "phpstan analyse --no-progress --memory-limit=1G"
         ],
+        "deptrac": [
+            "deptrac analyse --no-progress --report-uncovered --fail-on-uncovered"
+        ],
         "test": [
             "pest"
         ],
         "check": [
             "@lint",
             "@analyse",
+            "@deptrac",
             "@test"
         ]
     },

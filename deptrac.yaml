@@ -1,0 +1,34 @@
+# Layers, from the bottom up. Each may use only the layers listed for it in the ruleset.
+#
+#   Exception  the marker interface every exception implements
+#   Number     exact decimals; the only layer that knows brick/math
+#   Money      currencies and amounts, built on Number
+#   Syntax     lexer, tree, parser and printer; knows numbers but not how to evaluate
+
+deptrac:
+  cache_file: build/deptrac.cache
+  paths:
+    - ./src
+  layers:
+    - name: Exception
+      collectors:
+        - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Exception\\#' }
+    - name: Number
+      collectors:
+        - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Number\\#' }
+    - name: Money
+      collectors:
+        - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Money\\#' }
+    - name: Syntax
+      collectors:
+        - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Syntax\\#' }
+
+    - name: BrickMath
+      collectors:
+        - { type: classNameRegex, value: '#^Brick\\Math\\#' }
+
+  ruleset:
+    Exception: ~
+    Number: [Exception, BrickMath]
+    Money: [Exception, Number]
+    Syntax: [Exception, Number]
