@@ -5,6 +5,7 @@
 #   Money      currencies and amounts, built on Number
 #   Syntax     lexer, tree, parser and printer; knows numbers but not how to evaluate
 #   Functions  functions expressions can call, independent of the syntax
+#   Evaluation evaluates a tree with variables and functions
 
 deptrac:
   cache_file: build/deptrac.cache
@@ -28,6 +29,10 @@ deptrac:
       collectors:
         - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Functions\\#' }
 
+    - name: Evaluation
+      collectors:
+        - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Evaluation\\#' }
+
     - name: BrickMath
       collectors:
         - { type: classNameRegex, value: '#^Brick\\Math\\#' }
@@ -38,3 +43,4 @@ deptrac:
     Money: [Exception, Number]
     Syntax: [Exception, Number]
     Functions: [Exception, Number, Money]
+    Evaluation: [Exception, Number, Money, Syntax, Functions]
