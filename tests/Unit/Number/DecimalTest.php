@@ -244,3 +244,92 @@ describe('output', function (): void {
             ->and(json_encode(['total' => $decimal], JSON_THROW_ON_ERROR))->toBe('{"total":"1250.00"}');
     });
 });
+
+describe('powers, roots and remainders', function (): void {
+    it('raises to whole powers exactly', function (string $base, int $exponent, string $expected): void {
+        expect(Decimal::of($base)->power($exponent)->toString())->toBe($expected);
+    })->with([
+        ['1.5', 2, '2.25'],
+        ['-2', 3, '-8'],
+        ['10', 0, '1'],
+        ['0', 0, '1'],
+        ['1.1', 10, '2.5937424601'],
+        ['2', 64, '18446744073709551616'],
+    ]);
+
+    it('refuses negative exponents, which need a precision', function (): void {
+        expect(fn(): Decimal => Decimal::of('2')->power(-1))
+            ->toThrow(InvalidOperation::class, 'The exponent must be zero or positive, -1 given.');
+    });
+
+    it('refuses powers that would grow past the digit limit', function (): void {
+        $limit = Decimal::MAX_POWER_DIGITS;
+
+        expect(Decimal::of('9')->power($limit)->toString())->toHaveLength(9543)
+            ->and(fn(): Decimal => Decimal::of('9')->power($limit + 1))
+            ->toThrow(InvalidOperation::class, "The power would have more than {$limit} digits.")
+            ->and(fn(): Decimal => Decimal::of('99')->power(intdiv($limit, 2) + 1))
+            ->toThrow(InvalidOperation::class)
+            ->and(fn(): Decimal => Decimal::of('2')->power(PHP_INT_MAX))
+            ->toThrow(InvalidOperation::class);
+    });
+
+    it('takes square roots to the given scale', function (string $input, int $scale, RoundingMode $rounding, string $expected): void {
+        expect(Decimal::of($input)->sqrt($scale, $rounding)->toString())->toBe($expected);
+    })->with([
+        ['2', 10, RoundingMode::HalfUp, '1.4142135624'],
+        ['2', 10, RoundingMode::Down, '1.4142135623'],
+        ['2', 0, RoundingMode::Up, '2'],
+        ['16', 2, RoundingMode::Unnecessary, '4.00'],
+        ['0.25', 1, RoundingMode::Unnecessary, '0.5'],
+        ['0', 3, RoundingMode::HalfUp, '0.000'],
+    ]);
+
+    it('refuses square roots of negative numbers', function (): void {
+        expect(fn(): Decimal => Decimal::of('-4')->sqrt(2, RoundingMode::HalfUp))
+            ->toThrow(InvalidOperation::class, 'Cannot take the square root of a negative number.');
+    });
+
+    it('refuses to round an irrational root when told rounding is unnecessary', function (): void {
+        expect(fn(): Decimal => Decimal::of('2')->sqrt(50, RoundingMode::Unnecessary))
+            ->toThrow(RoundingNecessary::class);
+    });
+
+    it('keeps the sign of the dividend in remainders', function (string $a, string $b, string $expected): void {
+        expect(Decimal::of($a)->remainder($b)->toString())->toBe($expected);
+    })->with([
+        ['7', '2', '1'],
+        ['-7', '2', '-1'],
+        ['7', '-2', '1'],
+        ['7.5', '2', '1.5'],
+        ['10.25', '0.1', '0.05'],
+    ]);
+
+    it('refuses a zero divisor in remainders', function (): void {
+        expect(fn(): Decimal => Decimal::of('7')->remainder('0'))->toThrow(DivisionByZero::class);
+    });
+});
+
+describe('integers', function (): void {
+    it('knows whether it is a whole number', function (string $input, bool $expected): void {
+        expect(Decimal::of($input)->isInteger())->toBe($expected);
+    })->with([
+        ['3', true],
+        ['3.00', true],
+        ['-0', true],
+        ['3.01', false],
+        ['-0.5', false],
+    ]);
+
+    it('converts whole numbers to int', function (): void {
+        expect(Decimal::of('42.000')->toInt())->toBe(42)
+            ->and(Decimal::of((string) PHP_INT_MIN)->toInt())->toBe(PHP_INT_MIN);
+    });
+
+    it('refuses to convert fractions or huge numbers to int', function (string $input, string $message): void {
+        expect(fn(): int => Decimal::of($input)->toInt())->toThrow(InvalidOperation::class, $message);
+    })->with([
+        ['1.5', '1.5 is not a whole number.'],
+        ['9223372036854775808', '9223372036854775808 does not fit a PHP integer.'],
+    ]);
+});

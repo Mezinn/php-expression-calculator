@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Mezinn\ExpressionCalculator\Number;
 
 use Brick\Math\BigDecimal;
+use Brick\Math\Exception\IntegerOverflowException;
 use Brick\Math\Exception\NumberFormatException;
 use Brick\Math\Exception\RoundingNecessaryException;
 use Brick\Math\NumberSyntax;
@@ -30,6 +31,12 @@ final readonly class Decimal implements JsonSerializable, Stringable
      * numbers with millions of digits.
      */
     public const int MAX_INPUT_DIGITS = 1000;
+
+    /**
+     * The most digits a power may produce, estimated up front as the digits of the base times the
+     * exponent. Without it, 9 ^ 9 ^ 9 would quietly run for hours.
+     */
+    public const int MAX_POWER_DIGITS = 10_000;
 
     private function __construct(
         private BigDecimal $value,
@@ -105,6 +112,61 @@ final readonly class Decimal implements JsonSerializable, Stringable
         }
     }
 
+    /**
+     * The remainder of truncating division; it takes the sign of the dividend: -7 % 2 = -1.
+     *
+     * @throws DivisionByZero
+     */
+    public function remainder(self|int|string $divisor): self
+    {
+        $divisor = self::of($divisor);
+
+        if ($divisor->isZero()) {
+            throw DivisionByZero::create();
+        }
+
+        return new self($this->value->remainder($divisor->value));
+    }
+
+    /**
+     * Raises to a whole, non-negative power. Exact, so the scale multiplies: 1.5 ^ 2 = 2.25.
+     *
+     * @throws InvalidOperation if the exponent is negative or the result would be too large
+     */
+    public function power(int $exponent): self
+    {
+        if ($exponent < 0) {
+            throw InvalidOperation::negativeExponent($exponent);
+        }
+
+        if ($exponent > intdiv(self::MAX_POWER_DIGITS, $this->value->getPrecision())) {
+            throw InvalidOperation::powerTooLarge(self::MAX_POWER_DIGITS);
+        }
+
+        return new self($this->value->power($exponent));
+    }
+
+    /**
+     * The square root, rounded to $scale decimal places.
+     *
+     * @throws InvalidOperation for negative numbers or a negative scale
+     * @throws RoundingNecessary if $rounding is Unnecessary and the root does not fit $scale
+     */
+    public function sqrt(int $scale, RoundingMode $rounding): self
+    {
+        self::assertScale($scale);
+
+        if ($this->isNegative()) {
+            throw InvalidOperation::negativeSquareRoot();
+        }
+
+        try {
+            return new self($this->value->sqrt($scale, self::toBrick($rounding)));
+        } catch (RoundingNecessaryException) {
+            throw RoundingNecessary::forScale($scale);
+        }
+    }
+
     public function negated(): self
     {
         return new self($this->value->negated());
@@ -139,6 +201,30 @@ final readonly class Decimal implements JsonSerializable, Stringable
     public function withoutTrailingZeros(): self
     {
         return new self($this->value->strippedOfTrailingZeros());
+    }
+
+    /**
+     * Whether the number has no fractional part, whatever its scale: true for 3 and for 3.00.
+     */
+    public function isInteger(): bool
+    {
+        return $this->value->getFractionalPart()->isZero();
+    }
+
+    /**
+     * @throws InvalidOperation if the number has a fractional part or does not fit a PHP integer
+     */
+    public function toInt(): int
+    {
+        if (! $this->isInteger()) {
+            throw InvalidOperation::notAnInteger($this->toString());
+        }
+
+        try {
+            return $this->value->toInt();
+        } catch (IntegerOverflowException) {
+            throw InvalidOperation::integerOverflow($this->toString());
+        }
     }
 
     public function scale(): int
