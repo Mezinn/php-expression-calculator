@@ -4,6 +4,7 @@
 #   Number     exact decimals; the only layer that knows brick/math
 #   Money      currencies and amounts, built on Number
 #   Syntax     lexer, tree, parser and printer; knows numbers but not how to evaluate
+#   Functions  functions expressions can call, independent of the syntax
 
 deptrac:
   cache_file: build/deptrac.cache
@@ -23,6 +24,10 @@ deptrac:
       collectors:
         - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Syntax\\#' }
 
+    - name: Functions
+      collectors:
+        - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Functions\\#' }
+
     - name: BrickMath
       collectors:
         - { type: classNameRegex, value: '#^Brick\\Math\\#' }
@@ -32,3 +37,4 @@ deptrac:
     Number: [Exception, BrickMath]
     Money: [Exception, Number]
     Syntax: [Exception, Number]
+    Functions: [Exception, Number, Money]
