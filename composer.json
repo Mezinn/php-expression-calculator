@@ -24,7 +24,10 @@
     },
     "require-dev": {
         "laravel/pint": "^1.25",
-        "pestphp/pest": "^4.0"
+        "pestphp/pest": "^4.0",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0"
     },
     "suggest": {
         "ext-bcmath": "Faster arithmetic when GMP is not available",
@@ -47,11 +50,15 @@
         "fix": [
             "pint"
         ],
+        "analyse": [
+            "phpstan analyse --no-progress --memory-limit=1G"
+        ],
         "test": [
             "pest"
         ],
         "check": [
             "@lint",
+            "@analyse",
             "@test"
         ]
     },
