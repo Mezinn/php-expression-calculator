@@ -34,6 +34,39 @@ final class SyntaxError extends InvalidArgumentException implements SourceError
         );
     }
 
+    public static function empty(string $expression): self
+    {
+        return new self('The expression is empty', $expression, new Span(0, 0));
+    }
+
+    public static function invalidNumber(string $expression, Span $span, string $reason): self
+    {
+        return new self($reason, $expression, $span);
+    }
+
+    public static function unexpectedToken(string $expression, Token $token, string $expected): self
+    {
+        return new self(sprintf('Expected %s but found %s', $expected, $token->describe()), $expression, $token->span);
+    }
+
+    public static function unclosedParenthesis(string $expression, Token $opening, Token $found): self
+    {
+        return new self(
+            sprintf(
+                'Expected ")" to close the "(" at column %d but found %s',
+                SourceLocation::of($expression, $opening->span)->column,
+                $found->describe(),
+            ),
+            $expression,
+            $found->span,
+        );
+    }
+
+    public static function tooDeep(string $expression, Token $token, int $limit): self
+    {
+        return new self(sprintf('The expression is nested more than %d levels deep', $limit), $expression, $token->span);
+    }
+
     public static function missingFraction(string $expression, Span $span): self
     {
         return new self('Expected digits after the decimal point', $expression, $span);
