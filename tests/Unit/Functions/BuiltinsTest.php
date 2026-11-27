@@ -95,3 +95,7 @@ it('takes square roots to the scale of the context', function (): void {
         ->and(fn(): string => builtin('sqrt', [Money::of(4, 'EUR')]))->toThrow(InvalidArgument::class)
         ->and(fn(): string => builtin('sqrt', ['-1']))->toThrow(InvalidOperation::class);
 });
+
+it('builds the registry once', function (): void {
+    expect(Builtins::registry())->toBe(Builtins::registry());
+});

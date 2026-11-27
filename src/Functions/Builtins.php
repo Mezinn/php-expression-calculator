@@ -25,7 +25,18 @@ use Mezinn\ExpressionCalculator\Number\RoundingMode;
  */
 final class Builtins
 {
+    /**
+     * Reading the signatures takes reflection, so it happens once per process; the registry is
+     * immutable and safe to share.
+     */
+    private static ?FunctionRegistry $registry = null;
+
     public static function registry(): FunctionRegistry
+    {
+        return self::$registry ??= self::build();
+    }
+
+    private static function build(): FunctionRegistry
     {
         $registry = FunctionRegistry::empty();
 
