@@ -1,0 +1,47 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "mezinn/expression-calculator",
+    "description": "Exact decimal and money arithmetic with a small, safe expression language. No floats anywhere.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "decimal",
+        "money",
+        "arbitrary-precision",
+        "expression",
+        "parser",
+        "calculator",
+        "formula"
+    ],
+    "authors": [
+        {
+            "name": "Danyil Mezin"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "brick/math": "^1.0"
+    },
+    "suggest": {
+        "ext-bcmath": "Faster arithmetic when GMP is not available",
+        "ext-gmp": "Fastest arithmetic on large numbers"
+    },
+    "autoload": {
+        "psr-4": {
+            "Mezinn\\ExpressionCalculator\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Mezinn\\ExpressionCalculator\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.0"
+        },
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
