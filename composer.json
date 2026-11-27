@@ -23,7 +23,8 @@
         "brick/math": "^1.0"
     },
     "require-dev": {
-        "laravel/pint": "^1.25"
+        "laravel/pint": "^1.25",
+        "pestphp/pest": "^4.0"
     },
     "suggest": {
         "ext-bcmath": "Faster arithmetic when GMP is not available",
@@ -46,11 +47,18 @@
         "fix": [
             "pint"
         ],
+        "test": [
+            "pest"
+        ],
         "check": [
-            "@lint"
+            "@lint",
+            "@test"
         ]
     },
     "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        },
         "platform": {
             "php": "8.3.0"
         },
