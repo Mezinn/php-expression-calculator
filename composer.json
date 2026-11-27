@@ -22,6 +22,9 @@
         "php": "^8.3",
         "brick/math": "^1.0"
     },
+    "require-dev": {
+        "laravel/pint": "^1.25"
+    },
     "suggest": {
         "ext-bcmath": "Faster arithmetic when GMP is not available",
         "ext-gmp": "Fastest arithmetic on large numbers"
@@ -35,6 +38,17 @@
         "psr-4": {
             "Mezinn\\ExpressionCalculator\\Tests\\": "tests/"
         }
+    },
+    "scripts": {
+        "lint": [
+            "pint --test"
+        ],
+        "fix": [
+            "pint"
+        ],
+        "check": [
+            "@lint"
+        ]
     },
     "config": {
         "platform": {
