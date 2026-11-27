@@ -51,6 +51,15 @@ final class TypeMismatch extends UnexpectedValueException implements SourceError
         return new self(sprintf('%s must be a boolean, got %s', $role, Type::describe($value)), $expression, $operand->span());
     }
 
+    public static function result(string $expression, Node $tree, Type $expected, Decimal|Money|bool $value): self
+    {
+        return new self(
+            sprintf('Expected the expression to give %s, got %s', $expected->phrase(), Type::describe($value)),
+            $expression,
+            $tree->span(),
+        );
+    }
+
     public static function argument(string $expression, Node $argument, InvalidArgument $error): self
     {
         return new self($error->getMessage(), $expression, $argument->span(), previous: $error);
