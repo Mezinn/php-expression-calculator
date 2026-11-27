@@ -6,7 +6,7 @@
 #   Syntax     lexer, tree, parser and printer; knows numbers but not how to evaluate
 #   Functions  functions expressions can call, independent of the syntax
 #   Evaluation evaluates a tree with variables and functions
-#   Cache      keeps parsed trees between compilations
+#   Cache      keeps parsed trees between compilations, in memory or in any PSR-16 cache
 #   Api        Calculator, CompiledExpression and Expression: the classes in the root namespace
 
 deptrac:
@@ -46,6 +46,9 @@ deptrac:
     - name: BrickMath
       collectors:
         - { type: classNameRegex, value: '#^Brick\\Math\\#' }
+    - name: SimpleCache
+      collectors:
+        - { type: classNameRegex, value: '#^Psr\\SimpleCache\\#' }
 
   ruleset:
     Exception: ~
@@ -54,5 +57,5 @@ deptrac:
     Syntax: [Exception, Number]
     Functions: [Exception, Number, Money]
     Evaluation: [Exception, Number, Money, Syntax, Functions]
-    Cache: [Exception, Syntax]
+    Cache: [Exception, Number, Syntax, SimpleCache]
     Api: [Exception, Number, Money, Syntax, Functions, Evaluation, Cache]
