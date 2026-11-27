@@ -154,6 +154,96 @@ final readonly class Money implements JsonSerializable, Stringable
             ->toInt();
     }
 
+    /**
+     * Splits the amount by ratios without losing or inventing a minor unit: 100.00 EUR by [1, 1, 1]
+     * is 33.34, 33.33 and 33.33 EUR.
+     *
+     * Every party first gets its share rounded towards zero; the minor units left over go to the
+     * parties whose shares lost the most to that rounding, earlier parties first on a tie.
+     *
+     * @return non-empty-list<self> one amount per ratio, in the same order, adding up to this amount
+     *
+     * @throws InvalidAllocation if there are no ratios, a ratio is negative, all are zero, or the
+     *                           amount is not rounded to the minor unit
+     */
+    public function allocate(int ...$ratios): array
+    {
+        if ($ratios === []) {
+            throw InvalidAllocation::noRatios();
+        }
+
+        foreach ($ratios as $ratio) {
+            if ($ratio < 0) {
+                throw InvalidAllocation::negativeRatio($ratio);
+            }
+        }
+
+        $total = array_sum($ratios);
+
+        if ($total === 0) {
+            throw InvalidAllocation::zeroRatios();
+        }
+
+        if (! $this->isRounded()) {
+            throw InvalidAllocation::unrounded($this);
+        }
+
+        $perUnit = self::minorUnitsPerUnit($this->currency);
+        $units = $this->amount->abs()->multipliedBy($perUnit);
+
+        $parts = [];
+        $allocated = Decimal::zero();
+        foreach (array_values($ratios) as $index => $ratio) {
+            $product = $units->multipliedBy($ratio);
+            $share = $product->dividedBy($total, 0, RoundingMode::Down);
+            $parts[] = ['index' => $index, 'share' => $share, 'remainder' => $product->remainder($total)];
+            $allocated = $allocated->plus($share);
+        }
+
+        // Fewer units are left over than there are parties, so each party gets at most one.
+        $ranked = $parts;
+        usort($ranked, static function (array $a, array $b): int {
+            $byRemainder = $b['remainder']->compareTo($a['remainder']);
+
+            return $byRemainder !== 0 ? $byRemainder : $a['index'] <=> $b['index'];
+        });
+
+        $extra = [];
+        foreach (array_slice($ranked, 0, $units->minus($allocated)->toInt()) as $part) {
+            $extra[$part['index']] = true;
+        }
+
+        $sign = $this->isNegative() ? -1 : 1;
+
+        return array_map(
+            fn(array $part): self => self::create(
+                $part['share']
+                    ->plus(isset($extra[$part['index']]) ? 1 : 0)
+                    ->multipliedBy($sign)
+                    ->dividedBy($perUnit, $this->currency->fractionDigits, RoundingMode::Unnecessary),
+                $this->currency,
+            ),
+            $parts,
+        );
+    }
+
+    /**
+     * Splits the amount into equal parts without losing a minor unit: 100.00 EUR in 3 parts is
+     * 33.34, 33.33 and 33.33 EUR.
+     *
+     * @return non-empty-list<self>
+     *
+     * @throws InvalidAllocation if there are fewer than one part or the amount is not rounded
+     */
+    public function split(int $parts): array
+    {
+        if ($parts < 1) {
+            throw InvalidAllocation::noParts($parts);
+        }
+
+        return $this->allocate(...array_fill(0, $parts, 1));
+    }
+
     public function isSameCurrencyAs(self $that): bool
     {
         return $this->currency->equals($that->currency);
