@@ -9,6 +9,8 @@ use Mezinn\ExpressionCalculator\Number\Decimal;
 use Mezinn\ExpressionCalculator\Number\InvalidNumber;
 use Mezinn\ExpressionCalculator\Syntax\Ast\BinaryOperation;
 use Mezinn\ExpressionCalculator\Syntax\Ast\BinaryOperator;
+use Mezinn\ExpressionCalculator\Syntax\Ast\BooleanLiteral;
+use Mezinn\ExpressionCalculator\Syntax\Ast\Conditional;
 use Mezinn\ExpressionCalculator\Syntax\Ast\Node;
 use Mezinn\ExpressionCalculator\Syntax\Ast\NumberLiteral;
 use Mezinn\ExpressionCalculator\Syntax\Ast\Precedence;
@@ -31,7 +33,7 @@ final class Parser
      */
     public const int MAX_DEPTH = 100;
 
-    private const string OPERAND = 'a number, a name or "("';
+    private const string OPERAND = 'a number, a name, true, false or "("';
 
     /**
      * @var non-empty-list<Token>
@@ -78,18 +80,33 @@ final class Parser
         }
 
         $start = $this->peek()->span->start;
-        $left = $this->prefix();
+        $left = $this->prefix($minimum);
 
-        while (($operator = self::binaryOperator($this->peek()->type)) !== null) {
-            $precedence = $operator->precedence()->value;
+        while (true) {
+            if ($this->peek()->type === TokenType::Question) {
+                if (Precedence::Conditional->value < $minimum) {
+                    break;
+                }
 
-            if ($precedence < $minimum) {
+                $left = $this->conditional($left, $start);
+
+                continue;
+            }
+
+            $operator = self::binaryOperator($this->peek()->type);
+
+            if ($operator === null || $operator->precedence()->value < $minimum) {
                 break;
             }
 
             $this->advance();
+            $precedence = $operator->precedence()->value;
             $right = $this->expression($operator->isRightAssociative() ? $precedence : $precedence + 1);
             $left = new BinaryOperation($operator, $left, $right, $this->spanFrom($start));
+
+            if (! $operator->isChainable() && self::binaryOperator($this->peek()->type)?->precedence() === $operator->precedence()) {
+                throw SyntaxError::chainedComparison($this->expression, $this->peek());
+            }
         }
 
         --$this->depth;
@@ -97,16 +114,21 @@ final class Parser
         return $left;
     }
 
-    private function prefix(): Node
+    private function prefix(int $minimum): Node
     {
         $token = $this->advance();
 
         return match ($token->type) {
             TokenType::Number => $this->number($token),
+            TokenType::True => new BooleanLiteral(true, $token->span),
+            TokenType::False => new BooleanLiteral(false, $token->span),
             TokenType::Name => new Variable($token->text, $token->span),
             TokenType::LeftParenthesis => $this->group($token),
             TokenType::Minus => $this->unary(UnaryOperator::Negate, $token, Precedence::Prefix),
             TokenType::Plus => $this->unary(UnaryOperator::Identity, $token, Precedence::Prefix),
+            TokenType::Not => $minimum <= Precedence::Not->value
+                ? $this->unary(UnaryOperator::Not, $token, Precedence::Not)
+                : throw SyntaxError::looseNot($this->expression, $token),
             default => throw SyntaxError::unexpectedToken($this->expression, $token, self::OPERAND),
         };
     }
@@ -132,6 +154,25 @@ final class Parser
         return $inner;
     }
 
+    /**
+     * condition ? then : else, where else may be another conditional: a ? b : c ? d : e is
+     * a ? b : (c ? d : e).
+     */
+    private function conditional(Node $condition, int $start): Conditional
+    {
+        $question = $this->advance();
+        $then = $this->expression(Precedence::Conditional->value);
+        $colon = $this->advance();
+
+        if ($colon->type !== TokenType::Colon) {
+            throw SyntaxError::missingColon($this->expression, $question, $colon);
+        }
+
+        $else = $this->expression(Precedence::Conditional->value);
+
+        return new Conditional($condition, $then, $else, $this->spanFrom($start));
+    }
+
     private function unary(UnaryOperator $operator, Token $token, Precedence $precedence): UnaryOperation
     {
         $operand = $this->expression($precedence->value);
@@ -148,6 +189,14 @@ final class Parser
             TokenType::Slash => BinaryOperator::Divide,
             TokenType::Percent => BinaryOperator::Remainder,
             TokenType::Caret => BinaryOperator::Power,
+            TokenType::Equal => BinaryOperator::Equal,
+            TokenType::NotEqual => BinaryOperator::NotEqual,
+            TokenType::Less => BinaryOperator::Less,
+            TokenType::LessOrEqual => BinaryOperator::LessOrEqual,
+            TokenType::Greater => BinaryOperator::Greater,
+            TokenType::GreaterOrEqual => BinaryOperator::GreaterOrEqual,
+            TokenType::And => BinaryOperator::And,
+            TokenType::Or => BinaryOperator::Or,
             default => null,
         };
     }

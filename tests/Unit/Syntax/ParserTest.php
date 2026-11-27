@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Mezinn\ExpressionCalculator\Syntax\Ast\BinaryOperation;
 use Mezinn\ExpressionCalculator\Syntax\Ast\Node;
 use Mezinn\ExpressionCalculator\Syntax\Parser;
+use Mezinn\ExpressionCalculator\Syntax\Span;
 use Mezinn\ExpressionCalculator\Syntax\SyntaxError;
 use Mezinn\ExpressionCalculator\Tests\Support\SExpression;
 
@@ -75,6 +76,52 @@ describe('arithmetic', function (): void {
     });
 });
 
+describe('comparisons and logic', function (): void {
+    it('parses booleans, comparisons and logical operators', function (string $expression, string $tree): void {
+        expect(SExpression::parse($expression))->toBe($tree);
+    })->with([
+        ['true', 'true'],
+        ['false', 'false'],
+        ['total >= 100', '(>= total 100)'],
+        ['a + 1 < b * 2', '(< (+ a 1) (* b 2))'],
+        ['a == b', '(== a b)'],
+        ['a != b', '(!= a b)'],
+        ['a <= b', '(<= a b)'],
+        ['a > b', '(> a b)'],
+        ['a < b == c > d', '(== (< a b) (> c d))'],
+        ['a and b or c and d', '(or (and a b) (and c d))'],
+        ['a && b || c', '(or (and a b) c)'],
+        ['a or b or c', '(or (or a b) c)'],
+        ['a < b and b < c', '(and (< a b) (< b c))'],
+    ]);
+
+    it('binds "not" looser than comparisons and tighter than "and"', function (string $expression, string $tree): void {
+        expect(SExpression::parse($expression))->toBe($tree);
+    })->with([
+        ['not a', '(not a)'],
+        ['!a', '(not a)'],
+        ['not total > 100', '(not (> total 100))'],
+        ['not a == b', '(not (== a b))'],
+        ['not a and b', '(and (not a) b)'],
+        ['a and not b', '(and a (not b))'],
+        ['a or not b and c', '(or a (and (not b) c))'],
+        ['not not a', '(not (not a))'],
+        ['a == (not b)', '(== a (not b))'],
+    ]);
+
+    it('parses conditionals, grouping the else branch from the right', function (string $expression, string $tree): void {
+        expect(SExpression::parse($expression))->toBe($tree);
+    })->with([
+        ['total > 100 ? total * 0.9 : total', '(? (> total 100) (* total 0.9) total)'],
+        ['a ? b : c ? d : e', '(? a b (? c d e))'],
+        ['a ? b ? c : d : e', '(? a (? b c d) e)'],
+        ['a or b ? c : d', '(? (or a b) c d)'],
+        ['a ? b : c + 1', '(? a b (+ c 1))'],
+        ['(a ? b : c) + 1', '(+ (? a b c) 1)'],
+        ['-(a ? b : c)', '(- (? a b c))'],
+    ]);
+});
+
 describe('spans', function (): void {
     it('covers the parentheses around the operands', function (): void {
         $node = Parser::parse('(a + b) * c');
@@ -86,7 +133,11 @@ describe('spans', function (): void {
     });
 
     it('covers the operator of unary operations', function (): void {
-        expect(Parser::parse(' -(x) ')->span())->toEqual(new Mezinn\ExpressionCalculator\Syntax\Span(1, 5));
+        expect(Parser::parse(' -(x) ')->span())->toEqual(new Span(1, 5));
+    });
+
+    it('covers conditionals from the condition to the else branch', function (): void {
+        expect(Parser::parse('(a) ? b : (c)')->span())->toEqual(new Span(0, 13));
     });
 });
 
@@ -96,20 +147,28 @@ describe('syntax errors', function (): void {
     })->with([
         'empty' => ['', 'The expression is empty at column 1.', 1],
         'blank' => ['   ', 'The expression is empty at column 1.', 1],
-        'missing operand' => ['(price * ) + 1', 'Expected a number, a name or "(" but found ")" at column 10.', 10],
-        'dangling operator' => ['price *', 'Expected a number, a name or "(" but found the end of the expression at column 8.', 8],
-        'two operators' => ['1 + * 2', 'Expected a number, a name or "(" but found "*" at column 5.', 5],
+        'missing operand' => ['(price * ) + 1', 'Expected a number, a name, true, false or "(" but found ")" at column 10.', 10],
+        'dangling operator' => ['price *', 'Expected a number, a name, true, false or "(" but found the end of the expression at column 8.', 8],
+        'two operators' => ['1 + * 2', 'Expected a number, a name, true, false or "(" but found "*" at column 5.', 5],
         'missing operator' => ['price qty', 'Expected an operator or the end of the expression but found "qty" at column 7.', 7],
         'extra parenthesis' => ['(a + b))', 'Expected an operator or the end of the expression but found ")" at column 8.', 8],
         'unclosed parenthesis' => ['(a + (b * c)', 'Expected ")" to close the "(" at column 1 but found the end of the expression at column 13.', 13],
+        'chained comparison' => ['a < b < c', 'Unexpected "<" after a comparison at column 7. Comparisons do not chain; join them with "and", as in a < b and b < c.', 7],
+        'chained equality' => ['a == b != c', 'Unexpected "!=" after a comparison at column 8.', 8],
+        'missing colon' => ['a ? b', 'Expected ":" for the "?" at column 3 but found the end of the expression at column 6.', 6],
+        'missing else' => ['a ? b :', 'Expected a number, a name, true, false or "(" but found the end of the expression at column 8.', 8],
+        'not after a tight operator' => ['a == not b', 'Unexpected "not" after an operator that binds more tightly at column 6. Put the negation in parentheses.', 6],
+        'not after arithmetic' => ['1 + !a', 'Unexpected "!" after an operator that binds more tightly at column 5.', 5],
         'too many digits' => [str_repeat('9', 1001), 'Numbers may have at most 1000 digits at column 1.', 1],
     ]);
 
-    it('limits nesting', function (string $expression): void {
-        expectSyntaxError($expression, 'The expression is nested more than 100 levels deep', 101);
+    it('limits nesting', function (string $expression, int $column): void {
+        expectSyntaxError($expression, 'The expression is nested more than 100 levels deep', $column);
     })->with([
-        'parentheses' => [str_repeat('(', 101) . '1' . str_repeat(')', 101)],
-        'unary operators' => [str_repeat('-', 101) . '1'],
+        'parentheses' => [str_repeat('(', 101) . '1' . str_repeat(')', 101), 101],
+        'unary operators' => [str_repeat('-', 101) . '1', 101],
+        'powers' => [str_repeat('2 ^ ', 100) . '2', 401],
+        'conditionals' => [str_repeat('a ? b : ', 100) . 'c', 797],
     ]);
 
     it('allows nesting up to the limit', function (): void {

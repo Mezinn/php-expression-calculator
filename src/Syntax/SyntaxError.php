@@ -62,6 +62,39 @@ final class SyntaxError extends InvalidArgumentException implements SourceError
         );
     }
 
+    public static function chainedComparison(string $expression, Token $operator): self
+    {
+        return new self(
+            sprintf('Unexpected %s after a comparison', $operator->describe()),
+            $expression,
+            $operator->span,
+            hint: 'Comparisons do not chain; join them with "and", as in a < b and b < c.',
+        );
+    }
+
+    public static function missingColon(string $expression, Token $question, Token $found): self
+    {
+        return new self(
+            sprintf(
+                'Expected ":" for the "?" at column %d but found %s',
+                SourceLocation::of($expression, $question->span)->column,
+                $found->describe(),
+            ),
+            $expression,
+            $found->span,
+        );
+    }
+
+    public static function looseNot(string $expression, Token $not): self
+    {
+        return new self(
+            sprintf('Unexpected %s after an operator that binds more tightly', $not->describe()),
+            $expression,
+            $not->span,
+            hint: 'Put the negation in parentheses.',
+        );
+    }
+
     public static function tooDeep(string $expression, Token $token, int $limit): self
     {
         return new self(sprintf('The expression is nested more than %d levels deep', $limit), $expression, $token->span);
