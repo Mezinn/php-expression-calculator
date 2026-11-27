@@ -6,6 +6,7 @@
 #   Syntax     lexer, tree, parser and printer; knows numbers but not how to evaluate
 #   Functions  functions expressions can call, independent of the syntax
 #   Evaluation evaluates a tree with variables and functions
+#   Cache      keeps parsed trees between compilations
 #   Api        Calculator, CompiledExpression and Expression: the classes in the root namespace
 
 deptrac:
@@ -34,6 +35,10 @@ deptrac:
       collectors:
         - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Evaluation\\#' }
 
+    - name: Cache
+      collectors:
+        - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Cache\\#' }
+
     - name: Api
       collectors:
         - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\[A-Za-z]+$#' }
@@ -49,4 +54,5 @@ deptrac:
     Syntax: [Exception, Number]
     Functions: [Exception, Number, Money]
     Evaluation: [Exception, Number, Money, Syntax, Functions]
-    Api: [Exception, Number, Money, Syntax, Functions, Evaluation]
+    Cache: [Exception, Syntax]
+    Api: [Exception, Number, Money, Syntax, Functions, Evaluation, Cache]

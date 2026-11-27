@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Mezinn\ExpressionCalculator\Cache\InMemoryCache;
 use Mezinn\ExpressionCalculator\Calculator;
 use Mezinn\ExpressionCalculator\Evaluation\CalculationError;
 use Mezinn\ExpressionCalculator\Evaluation\TypeMismatch;
@@ -157,5 +158,43 @@ describe('precision', function (): void {
             ->and($strict->evaluate('1 / 8')->toString())->toBe('0.125')
             ->and(fn(): mixed => $strict->evaluate('1 / 3'))->toThrow(CalculationError::class, 'The result needs more than 20 decimal places')
             ->and($strict->functions()->names())->toBe($calculator->functions()->names());
+    });
+});
+
+describe('caching', function (): void {
+    it('parses an expression once', function (): void {
+        $cache = new InMemoryCache();
+        $calculator = new Calculator(cache: $cache);
+
+        $first = $calculator->compile('price * qty');
+        $second = $calculator->compile('price * qty');
+
+        expect($second->tree())->toBe($first->tree())
+            ->and($cache->count())->toBe(1);
+    });
+
+    it('shares the cache with derived calculators but checks calls against their own functions', function (): void {
+        $cache = new InMemoryCache();
+        $calculator = new Calculator(cache: $cache);
+        $withDouble = $calculator->withFunction('double', fn(Decimal $x): Decimal => $x->multipliedBy(2));
+
+        expect($withDouble->evaluate('double(2)')->toString())->toBe('4')
+            ->and(fn(): mixed => $calculator->compile('double(2)'))->toThrow(UnknownFunction::class)
+            ->and($cache->count())->toBe(1);
+    });
+
+    it('takes another cache', function (): void {
+        $cache = new InMemoryCache();
+
+        (new Calculator())->withCache($cache)->compile('1 + 1');
+
+        expect($cache->get('1 + 1'))->not->toBeNull();
+    });
+
+    it('does not cache what does not parse', function (): void {
+        $cache = new InMemoryCache();
+
+        expect(fn(): mixed => (new Calculator(cache: $cache))->compile('1 +'))->toThrow(SyntaxError::class)
+            ->and($cache->count())->toBe(0);
     });
 });

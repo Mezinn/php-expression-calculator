@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Mezinn\ExpressionCalculator;
 
 use Closure;
+use Mezinn\ExpressionCalculator\Cache\ExpressionCache;
+use Mezinn\ExpressionCalculator\Cache\InMemoryCache;
 use Mezinn\ExpressionCalculator\Evaluation\CallChecker;
 use Mezinn\ExpressionCalculator\Evaluation\InvalidVariable;
 use Mezinn\ExpressionCalculator\Functions\Builtins;
@@ -32,10 +34,12 @@ final readonly class Calculator
 
     /**
      * @param FunctionRegistry|null $functions the functions expressions may call; the built-in ones by default
+     * @param ExpressionCache $cache where parsed expressions are kept; shared by the calculators derived from this one
      */
     public function __construct(
         private MathContext $context = new MathContext(),
         ?FunctionRegistry $functions = null,
+        private ExpressionCache $cache = new InMemoryCache(),
     ) {
         $this->functions = $functions ?? Builtins::registry();
     }
@@ -48,12 +52,17 @@ final readonly class Calculator
      */
     public function withFunction(string $name, Closure $implementation): self
     {
-        return new self($this->context, $this->functions->with(ExpressionFunction::fromClosure($name, $implementation)));
+        return new self($this->context, $this->functions->with(ExpressionFunction::fromClosure($name, $implementation)), $this->cache);
     }
 
     public function withContext(MathContext $context): self
     {
-        return new self($context, $this->functions);
+        return new self($context, $this->functions, $this->cache);
+    }
+
+    public function withCache(ExpressionCache $cache): self
+    {
+        return new self($this->context, $this->functions, $cache);
     }
 
     public function context(): MathContext
@@ -67,13 +76,20 @@ final readonly class Calculator
     }
 
     /**
-     * Parses the expression and checks every function call in it.
+     * Parses the expression, or takes the tree from the cache, and checks every function call in
+     * it against this calculator's functions.
      *
      * @throws SourceError for syntax errors, unknown functions and wrong numbers of arguments
      */
     public function compile(string $expression): CompiledExpression
     {
-        $tree = Parser::parse($expression);
+        $tree = $this->cache->get($expression);
+
+        if ($tree === null) {
+            $tree = Parser::parse($expression);
+            $this->cache->set($expression, $tree);
+        }
+
         (new CallChecker($expression, $this->functions))->check($tree);
 
         return new CompiledExpression($expression, $tree, $this->functions, $this->context);
