@@ -52,4 +52,4 @@ arch('exceptions are named for what went wrong, not for being exceptions')
 arch('source code does not depend on the tests')
     ->expect('Mezinn\ExpressionCalculator')
     ->not->toUse('Mezinn\ExpressionCalculator\Tests')
-    ->ignoring('Mezinn\ExpressionCalculator\Tests');
+    ->ignoring(['Mezinn\ExpressionCalculator\Tests', 'Mezinn\ExpressionCalculator\Benchmarks']);

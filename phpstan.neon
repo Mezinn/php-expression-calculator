@@ -6,6 +6,7 @@ parameters:
     level: max
     paths:
         - src
+        - benchmarks
     tmpDir: build/phpstan
     checkUninitializedProperties: true
     checkBenevolentUnionTypes: true

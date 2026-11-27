@@ -27,6 +27,7 @@
         "deptrac/deptrac": "^4.0",
         "laravel/pint": "^1.25",
         "pestphp/pest": "^4.0",
+        "phpbench/phpbench": "^1.4",
         "phpstan/phpstan": "^2.1",
         "phpstan/phpstan-deprecation-rules": "^2.0",
         "phpstan/phpstan-strict-rules": "^2.0",
@@ -44,6 +45,7 @@
     },
     "autoload-dev": {
         "psr-4": {
+            "Mezinn\\ExpressionCalculator\\Benchmarks\\": "benchmarks/",
             "Mezinn\\ExpressionCalculator\\Tests\\": "tests/"
         }
     },
@@ -62,6 +64,10 @@
         ],
         "test": [
             "pest"
+        ],
+        "bench": [
+            "Composer\\Config::disableProcessTimeout",
+            "phpbench run --report=summary"
         ],
         "check": [
             "@lint",
