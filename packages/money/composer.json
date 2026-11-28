@@ -1,0 +1,30 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "mezinn/money",
+    "description": "Exact money in ISO 4217 currencies: rounds only when asked, and splits amounts without losing a minor unit.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "money",
+        "currency",
+        "iso-4217",
+        "allocation",
+        "decimal"
+    ],
+    "authors": [
+        {
+            "name": "Danyil Mezin"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "mezinn/number": "^1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Mezinn\\Money\\": "src/"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

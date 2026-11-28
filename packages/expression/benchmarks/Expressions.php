@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Mezinn\ExpressionCalculator\Benchmarks;
 
-use Mezinn\ExpressionCalculator\Money\Money;
+use Mezinn\Money\Money;
 
 /**
  * The expressions and variables the benchmarks share.

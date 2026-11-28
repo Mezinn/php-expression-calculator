@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use Mezinn\ExpressionCalculator\Evaluation\CalculationError;
 use Mezinn\ExpressionCalculator\Evaluation\TypeMismatch;
-use Mezinn\ExpressionCalculator\Money\Currency;
-use Mezinn\ExpressionCalculator\Money\CurrencyMismatch;
-use Mezinn\ExpressionCalculator\Money\Money;
+use Mezinn\Money\Currency;
+use Mezinn\Money\CurrencyMismatch;
+use Mezinn\Money\Money;
 
 /**
  * @return array<string, Money|string>

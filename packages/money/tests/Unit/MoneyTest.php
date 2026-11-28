@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Mezinn\ExpressionCalculator\Money\Currency;
-use Mezinn\ExpressionCalculator\Money\CurrencyMismatch;
-use Mezinn\ExpressionCalculator\Money\InvalidCurrency;
-use Mezinn\ExpressionCalculator\Money\Money;
+use Mezinn\Money\Currency;
+use Mezinn\Money\CurrencyMismatch;
+use Mezinn\Money\InvalidCurrency;
+use Mezinn\Money\Money;
 use Mezinn\Number\Decimal;
 use Mezinn\Number\DivisionByZero;
 use Mezinn\Number\InvalidNumber;

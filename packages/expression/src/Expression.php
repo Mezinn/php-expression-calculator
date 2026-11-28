@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Mezinn\ExpressionCalculator;
 
 use Mezinn\ExpressionCalculator\Evaluation\InvalidVariable;
-use Mezinn\ExpressionCalculator\Money\Money;
 use Mezinn\ExpressionCalculator\Syntax\SourceError;
+use Mezinn\Money\Money;
 use Mezinn\Number\Decimal;
 
 /**

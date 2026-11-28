@@ -8,8 +8,6 @@ use Mezinn\ExpressionCalculator\Evaluation\Variables;
 use Mezinn\ExpressionCalculator\Functions\ExpressionFunction;
 use Mezinn\ExpressionCalculator\Functions\FunctionRegistry;
 use Mezinn\ExpressionCalculator\Functions\Parameter;
-use Mezinn\ExpressionCalculator\Money\Currency;
-use Mezinn\ExpressionCalculator\Money\Money;
 use Mezinn\ExpressionCalculator\Syntax\Span;
 use Mezinn\ExpressionCalculator\Syntax\Token;
 
@@ -22,8 +20,6 @@ arch('strict')->preset()->strict();
 arch('values, trees and the calculator are immutable')
     ->expect([
         'Mezinn\ExpressionCalculator\Syntax\Ast',
-        Currency::class,
-        Money::class,
         Span::class,
         Token::class,
         ExpressionFunction::class,

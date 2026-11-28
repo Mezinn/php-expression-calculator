@@ -8,6 +8,7 @@ use Mezinn\ExpressionCalculator\Exception\CalculatorException;
 use Mezinn\ExpressionCalculator\Syntax\Ast\Node;
 use Mezinn\ExpressionCalculator\Syntax\PointsAtSource;
 use Mezinn\ExpressionCalculator\Syntax\SourceError;
+use Mezinn\Money\MoneyException;
 use Mezinn\Number\NumberException;
 use RuntimeException;
 
@@ -19,7 +20,7 @@ final class CalculationError extends RuntimeException implements SourceError
 {
     use PointsAtSource;
 
-    public static function at(string $expression, Node $node, CalculatorException|NumberException $cause): self
+    public static function at(string $expression, Node $node, CalculatorException|MoneyException|NumberException $cause): self
     {
         return new self($cause->getMessage(), $expression, $node->span(), previous: $cause);
     }

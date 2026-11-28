@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Mezinn\ExpressionCalculator\Evaluation\InvalidVariable;
 use Mezinn\ExpressionCalculator\Evaluation\Variables;
-use Mezinn\ExpressionCalculator\Money\Money;
+use Mezinn\Money\Money;
 use Mezinn\Number\Decimal;
 use Mezinn\Number\InvalidNumber;
 

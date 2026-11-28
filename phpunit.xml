@@ -15,6 +15,9 @@
         <testsuite name="number">
             <directory>packages/number/tests</directory>
         </testsuite>
+        <testsuite name="money">
+            <directory>packages/money/tests</directory>
+        </testsuite>
         <testsuite name="expression">
             <directory>packages/expression/tests</directory>
         </testsuite>
@@ -25,6 +28,7 @@
     <source>
         <include>
             <directory>packages/number/src</directory>
+            <directory>packages/money/src</directory>
             <directory>packages/expression/src</directory>
         </include>
     </source>

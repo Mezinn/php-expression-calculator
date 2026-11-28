@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Mezinn\ExpressionCalculator\Money;
+namespace Mezinn\Money;
 
 use DomainException;
-use Mezinn\ExpressionCalculator\Exception\CalculatorException;
 
-final class CurrencyMismatch extends DomainException implements CalculatorException
+final class CurrencyMismatch extends DomainException implements MoneyException
 {
     public static function between(Currency $left, Currency $right): self
     {

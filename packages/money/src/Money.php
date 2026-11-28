@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Mezinn\ExpressionCalculator\Money;
+namespace Mezinn\Money;
 
 use JsonSerializable;
 use Mezinn\Number\Decimal;
@@ -42,7 +42,7 @@ final readonly class Money implements JsonSerializable, Stringable
     }
 
     /**
-     * Creates money from an integer number of minor units, such as cents: 1999 EUR cents is 19.99 EUR.
+     * Creates money from a whole number of minor units, such as cents: 1,999 euro cents are 19.99 EUR.
      *
      * @throws InvalidCurrency if the code is not an ISO 4217 currency
      */
@@ -155,7 +155,7 @@ final readonly class Money implements JsonSerializable, Stringable
 
     /**
      * Splits the amount by ratios without losing or inventing a minor unit: 100.00 EUR by [1, 1, 1]
-     * is 33.34, 33.33 and 33.33 EUR.
+     * is 33.34, 33.33, and 33.33 EUR.
      *
      * Every party first gets its share rounded towards zero; the minor units left over go to the
      * parties whose shares lost the most to that rounding, earlier parties first on a tie.
@@ -229,7 +229,7 @@ final readonly class Money implements JsonSerializable, Stringable
 
     /**
      * Splits the amount into equal parts without losing a minor unit: 100.00 EUR in 3 parts is
-     * 33.34, 33.33 and 33.33 EUR.
+     * 33.34, 33.33, and 33.33 EUR.
      *
      * @return non-empty-list<self>
      *

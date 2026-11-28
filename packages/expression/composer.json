@@ -20,6 +20,7 @@
     ],
     "require": {
         "php": "^8.3",
+        "mezinn/money": "^1.0",
         "mezinn/number": "^1.0"
     },
     "suggest": {

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Mezinn\ExpressionCalculator\Money\Currency;
-use Mezinn\ExpressionCalculator\Money\InvalidCurrency;
+use Mezinn\Money\Currency;
+use Mezinn\Money\InvalidCurrency;
 
 it('knows the minor units of ISO 4217 currencies', function (string $code, int $digits): void {
     $currency = Currency::of($code);

@@ -5,21 +5,25 @@
 #   NumberEngine    the calculators: integer arithmetic on strings
 #   NumberTypes     Integer, Decimal, RoundingMode, MathContext
 #
+# mezinn/money
+#   Money           currencies and amounts
+#
 # mezinn/expression-calculator
 #   Exception       the marker interface of its exceptions
-#   Money           currencies and amounts
 #   Syntax          lexer, tree, parser, and printer; knows numbers but not how to evaluate
 #   Functions       functions expressions can call, independent of the syntax
 #   Evaluation      evaluates a tree with variables and functions
 #   Cache           keeps parsed trees between compilations, in memory or in any PSR-16 cache
 #   Api             Calculator, CompiledExpression, and Expression: the classes in the root namespace
 #
-# The expression calculator uses numbers through their types only, never through the engine.
+# Money and the expression calculator use numbers through their types only, never through the
+# engine.
 
 deptrac:
   cache_file: build/deptrac.cache
   paths:
     - ./packages/number/src
+    - ./packages/money/src
     - ./packages/expression/src
   layers:
     - name: NumberContract
@@ -36,12 +40,13 @@ deptrac:
           must_not:
             - { type: classNameRegex, value: '#^Mezinn\\Number\\(Engine\\|NumberException$)#' }
 
+    - name: Money
+      collectors:
+        - { type: classNameRegex, value: '#^Mezinn\\Money\\#' }
+
     - name: Exception
       collectors:
         - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Exception\\#' }
-    - name: Money
-      collectors:
-        - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Money\\#' }
     - name: Syntax
       collectors:
         - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Syntax\\#' }
@@ -67,8 +72,9 @@ deptrac:
     NumberEngine: [NumberContract]
     NumberTypes: [NumberContract, NumberEngine]
 
+    Money: [NumberContract, NumberTypes]
+
     Exception: ~
-    Money: [Exception, NumberContract, NumberTypes]
     Syntax: [Exception, NumberContract, NumberTypes]
     Functions: [Exception, NumberContract, NumberTypes, Money]
     Evaluation: [Exception, NumberContract, NumberTypes, Money, Syntax, Functions]

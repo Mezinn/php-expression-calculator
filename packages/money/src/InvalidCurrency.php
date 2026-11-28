@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Mezinn\ExpressionCalculator\Money;
+namespace Mezinn\Money;
 
 use InvalidArgumentException;
-use Mezinn\ExpressionCalculator\Exception\CalculatorException;
 
-final class InvalidCurrency extends InvalidArgumentException implements CalculatorException
+final class InvalidCurrency extends InvalidArgumentException implements MoneyException
 {
     public static function unknownCode(string $code): self
     {

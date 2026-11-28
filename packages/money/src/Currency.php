@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Mezinn\ExpressionCalculator\Money;
+namespace Mezinn\Money;
 
 use JsonSerializable;
 use Stringable;
 
 /**
- * A currency and the number of decimal places of its minor unit: EUR has 2 (cents), JPY has 0 and
- * KWD has 3.
+ * A currency and the number of decimal places of its minor unit: EUR has 2 (cents), JPY has 0,
+ * and KWD has 3.
  *
  * Currency::of() knows the active ISO 4217 currencies. The constructor accepts anything else that
  * looks like a currency code, such as a test currency or a token with 8 decimal places.

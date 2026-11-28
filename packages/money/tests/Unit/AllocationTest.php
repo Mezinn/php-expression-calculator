@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Mezinn\ExpressionCalculator\Money\Currency;
-use Mezinn\ExpressionCalculator\Money\InvalidAllocation;
-use Mezinn\ExpressionCalculator\Money\Money;
+use Mezinn\Money\Currency;
+use Mezinn\Money\InvalidAllocation;
+use Mezinn\Money\Money;
 use Mezinn\Number\Decimal;
 use Mezinn\Number\RoundingMode;
 use Random\Engine\Mt19937;
@@ -52,14 +52,14 @@ it('splits into equal parts', function (): void {
 it('refuses ratios it cannot allocate by', function (array $ratios, string $message): void {
     expect(fn(): array => Money::of('10.00', 'EUR')->allocate(...$ratios))->toThrow(InvalidAllocation::class, $message);
 })->with([
-    [[], 'Allocate needs at least one ratio.'],
+    [[], 'Allocation needs at least one ratio.'],
     [[1, -1], 'Ratios must be zero or positive, -1 given.'],
     [[0, 0], 'At least one ratio must be positive.'],
 ]);
 
 it('refuses to split into fewer than one part', function (): void {
     expect(fn(): array => Money::of('10.00', 'EUR')->split(0))
-        ->toThrow(InvalidAllocation::class, 'Split needs at least one part, 0 given.');
+        ->toThrow(InvalidAllocation::class, 'Splitting needs at least one part, 0 given.');
 });
 
 it('refuses amounts with digits beyond the minor unit', function (): void {

@@ -25,11 +25,13 @@
     },
     "replace": {
         "mezinn/expression-calculator": "self.version",
+        "mezinn/money": "self.version",
         "mezinn/number": "self.version"
     },
     "autoload": {
         "psr-4": {
             "Mezinn\\ExpressionCalculator\\": "packages/expression/src/",
+            "Mezinn\\Money\\": "packages/money/src/",
             "Mezinn\\Number\\": "packages/number/src/"
         }
     },
@@ -37,6 +39,7 @@
         "psr-4": {
             "Mezinn\\ExpressionCalculator\\Benchmarks\\": "packages/expression/benchmarks/",
             "Mezinn\\ExpressionCalculator\\Tests\\": "packages/expression/tests/",
+            "Mezinn\\Money\\Tests\\": "packages/money/tests/",
             "Mezinn\\Number\\Tests\\": "packages/number/tests/"
         }
     },

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Mezinn\ExpressionCalculator\Functions\Type;
-use Mezinn\ExpressionCalculator\Money\Money;
+use Mezinn\Money\Money;
 use Mezinn\Number\Decimal;
 
 it('knows the type of a value', function (Decimal|Money|bool $value, Type $type, string $description): void {

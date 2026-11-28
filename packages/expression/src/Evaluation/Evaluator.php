@@ -7,8 +7,6 @@ namespace Mezinn\ExpressionCalculator\Evaluation;
 use Mezinn\ExpressionCalculator\Exception\CalculatorException;
 use Mezinn\ExpressionCalculator\Functions\FunctionRegistry;
 use Mezinn\ExpressionCalculator\Functions\InvalidArgument;
-use Mezinn\ExpressionCalculator\Money\CurrencyMismatch;
-use Mezinn\ExpressionCalculator\Money\Money;
 use Mezinn\ExpressionCalculator\Syntax\Ast\BinaryOperation;
 use Mezinn\ExpressionCalculator\Syntax\Ast\BinaryOperator;
 use Mezinn\ExpressionCalculator\Syntax\Ast\BooleanLiteral;
@@ -21,6 +19,9 @@ use Mezinn\ExpressionCalculator\Syntax\Ast\UnaryOperation;
 use Mezinn\ExpressionCalculator\Syntax\Ast\UnaryOperator;
 use Mezinn\ExpressionCalculator\Syntax\Ast\Variable;
 use Mezinn\ExpressionCalculator\Syntax\SourceError;
+use Mezinn\Money\CurrencyMismatch;
+use Mezinn\Money\Money;
+use Mezinn\Money\MoneyException;
 use Mezinn\Number\Decimal;
 use Mezinn\Number\InvalidOperation;
 use Mezinn\Number\MathContext;
@@ -96,7 +97,7 @@ final readonly class Evaluator implements NodeVisitor
             return $this->apply($node, $left, $right);
         } catch (SourceError $error) {
             throw $error;
-        } catch (CalculatorException|NumberException $error) {
+        } catch (CalculatorException|MoneyException|NumberException $error) {
             throw CalculationError::at($this->expression, $node, $error);
         }
     }
@@ -127,7 +128,7 @@ final readonly class Evaluator implements NodeVisitor
             return $function->call($arguments, $this->context);
         } catch (InvalidArgument $error) {
             throw TypeMismatch::argument($this->expression, $node->arguments[$error->argument] ?? $node, $error);
-        } catch (CalculatorException|NumberException $error) {
+        } catch (CalculatorException|MoneyException|NumberException $error) {
             throw CalculationError::at($this->expression, $node, $error);
         }
     }

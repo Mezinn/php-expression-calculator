@@ -6,12 +6,12 @@ namespace Mezinn\ExpressionCalculator\Evaluation;
 
 use Mezinn\ExpressionCalculator\Functions\InvalidArgument;
 use Mezinn\ExpressionCalculator\Functions\Type;
-use Mezinn\ExpressionCalculator\Money\Money;
 use Mezinn\ExpressionCalculator\Syntax\Ast\BinaryOperator;
 use Mezinn\ExpressionCalculator\Syntax\Ast\Node;
 use Mezinn\ExpressionCalculator\Syntax\Ast\UnaryOperator;
 use Mezinn\ExpressionCalculator\Syntax\PointsAtSource;
 use Mezinn\ExpressionCalculator\Syntax\SourceError;
+use Mezinn\Money\Money;
 use Mezinn\Number\Decimal;
 use UnexpectedValueException;
 

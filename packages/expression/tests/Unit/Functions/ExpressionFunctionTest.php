@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Mezinn\ExpressionCalculator\Functions\ExpressionFunction;
 use Mezinn\ExpressionCalculator\Functions\InvalidArgument;
 use Mezinn\ExpressionCalculator\Functions\InvalidFunction;
-use Mezinn\ExpressionCalculator\Money\Money;
+use Mezinn\Money\Money;
 use Mezinn\Number\Decimal;
 use Mezinn\Number\MathContext;
 use Mezinn\Number\RoundingMode;

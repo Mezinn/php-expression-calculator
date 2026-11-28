@@ -13,9 +13,9 @@ use Mezinn\ExpressionCalculator\Functions\Builtins;
 use Mezinn\ExpressionCalculator\Functions\ExpressionFunction;
 use Mezinn\ExpressionCalculator\Functions\FunctionRegistry;
 use Mezinn\ExpressionCalculator\Functions\InvalidFunction;
-use Mezinn\ExpressionCalculator\Money\Money;
 use Mezinn\ExpressionCalculator\Syntax\Parser;
 use Mezinn\ExpressionCalculator\Syntax\SourceError;
+use Mezinn\Money\Money;
 use Mezinn\Number\Decimal;
 use Mezinn\Number\MathContext;
 

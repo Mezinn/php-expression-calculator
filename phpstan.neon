@@ -6,6 +6,7 @@ parameters:
     level: max
     paths:
         - packages/number/src
+        - packages/money/src
         - packages/expression/src
         - packages/expression/benchmarks
     tmpDir: build/phpstan
