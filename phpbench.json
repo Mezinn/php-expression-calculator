@@ -1,7 +1,10 @@
 {
     "$schema": "./vendor/phpbench/phpbench/phpbench.schema.json",
     "runner.bootstrap": "vendor/autoload.php",
-    "runner.path": "packages/expression/benchmarks",
+    "runner.path": [
+        "packages/number/benchmarks",
+        "packages/expression/benchmarks"
+    ],
     "runner.file_pattern": "*Bench.php",
     "runner.php_config": {
         "opcache.enable_cli": 1,
@@ -18,6 +21,7 @@
             "cols": [
                 "benchmark",
                 "subject",
+                "set",
                 "revs",
                 "its",
                 "mem_peak",
