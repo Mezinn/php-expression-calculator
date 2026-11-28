@@ -12,13 +12,24 @@
          beStrictAboutOutputDuringTests="true"
 >
     <testsuites>
-        <testsuite name="default">
-            <directory>tests</directory>
+        <testsuite name="number">
+            <directory>packages/number/tests</directory>
+        </testsuite>
+        <testsuite name="money">
+            <directory>packages/money/tests</directory>
+        </testsuite>
+        <testsuite name="expression">
+            <directory>packages/expression/tests</directory>
         </testsuite>
     </testsuites>
+    <php>
+        <ini name="memory_limit" value="512M"/>
+    </php>
     <source>
         <include>
-            <directory>src</directory>
+            <directory>packages/number/src</directory>
+            <directory>packages/money/src</directory>
+            <directory>packages/expression/src</directory>
         </include>
     </source>
 </phpunit>

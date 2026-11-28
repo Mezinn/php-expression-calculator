@@ -1,61 +1,82 @@
 # Layers, from the bottom up. Each may use only the layers listed for it in the ruleset.
 #
-#   Exception  the marker interface every exception implements
-#   Number     exact decimals; the only layer that knows brick/math
-#   Money      currencies and amounts, built on Number
-#   Syntax     lexer, tree, parser and printer; knows numbers but not how to evaluate
-#   Functions  functions expressions can call, independent of the syntax
-#   Evaluation evaluates a tree with variables and functions
-#   Cache      keeps parsed trees between compilations, in memory or in any PSR-16 cache
-#   Api        Calculator, CompiledExpression and Expression: the classes in the root namespace
+# mezinn/number
+#   NumberContract  the marker interface of its exceptions
+#   NumberEngine    the calculators: integer arithmetic on strings
+#   NumberTypes     Integer, Decimal, RoundingMode, MathContext
+#
+# mezinn/money
+#   Money           currencies and amounts
+#
+# mezinn/expression-calculator
+#   Exception       the marker interface of its exceptions
+#   Syntax          lexer, tree, parser, and printer; knows numbers but not how to evaluate
+#   Functions       functions expressions can call, independent of the syntax
+#   Evaluation      evaluates a tree with variables and functions
+#   Cache           keeps parsed trees between compilations, in memory or in any PSR-16 cache
+#   Api             Calculator, CompiledExpression, and Expression: the classes in the root namespace
+#
+# Money and the expression calculator use numbers through their types only, never through the
+# engine.
 
 deptrac:
   cache_file: build/deptrac.cache
   paths:
-    - ./src
+    - ./packages/number/src
+    - ./packages/money/src
+    - ./packages/expression/src
   layers:
+    - name: NumberContract
+      collectors:
+        - { type: classNameRegex, value: '#^Mezinn\\Number\\NumberException$#' }
+    - name: NumberEngine
+      collectors:
+        - { type: classNameRegex, value: '#^Mezinn\\Number\\Engine\\#' }
+    - name: NumberTypes
+      collectors:
+        - type: bool
+          must:
+            - { type: classNameRegex, value: '#^Mezinn\\Number\\#' }
+          must_not:
+            - { type: classNameRegex, value: '#^Mezinn\\Number\\(Engine\\|NumberException$)#' }
+
+    - name: Money
+      collectors:
+        - { type: classNameRegex, value: '#^Mezinn\\Money\\#' }
+
     - name: Exception
       collectors:
         - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Exception\\#' }
-    - name: Number
-      collectors:
-        - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Number\\#' }
-    - name: Money
-      collectors:
-        - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Money\\#' }
     - name: Syntax
       collectors:
         - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Syntax\\#' }
-
     - name: Functions
       collectors:
         - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Functions\\#' }
-
     - name: Evaluation
       collectors:
         - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Evaluation\\#' }
-
     - name: Cache
       collectors:
         - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Cache\\#' }
-
     - name: Api
       collectors:
         - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\[A-Za-z]+$#' }
 
-    - name: BrickMath
-      collectors:
-        - { type: classNameRegex, value: '#^Brick\\Math\\#' }
     - name: SimpleCache
       collectors:
         - { type: classNameRegex, value: '#^Psr\\SimpleCache\\#' }
 
   ruleset:
+    NumberContract: ~
+    NumberEngine: [NumberContract]
+    NumberTypes: [NumberContract, NumberEngine]
+
+    Money: [NumberContract, NumberTypes]
+
     Exception: ~
-    Number: [Exception, BrickMath]
-    Money: [Exception, Number]
-    Syntax: [Exception, Number]
-    Functions: [Exception, Number, Money]
-    Evaluation: [Exception, Number, Money, Syntax, Functions]
-    Cache: [Exception, Number, Syntax, SimpleCache]
-    Api: [Exception, Number, Money, Syntax, Functions, Evaluation, Cache]
+    Syntax: [Exception, NumberContract, NumberTypes]
+    Functions: [Exception, NumberContract, NumberTypes, Money]
+    Evaluation: [Exception, NumberContract, NumberTypes, Money, Syntax, Functions]
+    Cache: [Exception, NumberContract, NumberTypes, Syntax, SimpleCache]
+    Api: [Exception, NumberContract, NumberTypes, Money, Syntax, Functions, Evaluation, Cache]

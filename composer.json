@@ -1,26 +1,16 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "mezinn/expression-calculator",
-    "description": "Exact decimal and money arithmetic with a small, safe expression language. No floats anywhere.",
+    "name": "mezinn/php-expression-calculator",
+    "description": "Development root of the packages in packages/: they are developed, tested and released together.",
     "license": "MIT",
-    "type": "library",
-    "keywords": [
-        "decimal",
-        "money",
-        "arbitrary-precision",
-        "expression",
-        "parser",
-        "calculator",
-        "formula"
-    ],
+    "type": "project",
     "authors": [
         {
             "name": "Danyil Mezin"
         }
     ],
     "require": {
-        "php": "^8.3",
-        "brick/math": "^1.0"
+        "php": "^8.3"
     },
     "require-dev": {
         "ext-bcmath": "*",
@@ -33,20 +23,25 @@
         "phpstan/phpstan-strict-rules": "^2.0",
         "psr/simple-cache": "^3.0"
     },
-    "suggest": {
-        "ext-bcmath": "Faster arithmetic when GMP is not available",
-        "ext-gmp": "Fastest arithmetic on large numbers",
-        "psr/simple-cache": "To keep parsed expressions in a PSR-16 cache with Psr16Cache"
+    "replace": {
+        "mezinn/expression-calculator": "self.version",
+        "mezinn/money": "self.version",
+        "mezinn/number": "self.version"
     },
     "autoload": {
         "psr-4": {
-            "Mezinn\\ExpressionCalculator\\": "src/"
+            "Mezinn\\ExpressionCalculator\\": "packages/expression/src/",
+            "Mezinn\\Money\\": "packages/money/src/",
+            "Mezinn\\Number\\": "packages/number/src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Mezinn\\ExpressionCalculator\\Benchmarks\\": "benchmarks/",
-            "Mezinn\\ExpressionCalculator\\Tests\\": "tests/"
+            "Mezinn\\ExpressionCalculator\\Benchmarks\\": "packages/expression/benchmarks/",
+            "Mezinn\\ExpressionCalculator\\Tests\\": "packages/expression/tests/",
+            "Mezinn\\Money\\Tests\\": "packages/money/tests/",
+            "Mezinn\\Number\\Benchmarks\\": "packages/number/benchmarks/",
+            "Mezinn\\Number\\Tests\\": "packages/number/tests/"
         }
     },
     "scripts": {
@@ -63,7 +58,7 @@
             "deptrac analyse --no-progress --report-uncovered --fail-on-uncovered"
         ],
         "test": [
-            "pest"
+            "pest --test-directory=packages"
         ],
         "bench": [
             "Composer\\Config::disableProcessTimeout",

@@ -27,6 +27,9 @@ jobs:
 
       - uses: ramsey/composer-install@v3
 
+      - name: Validate every package
+        run: for package in packages/*/; do composer validate --strict --no-check-lock --working-dir="$package"; done
+
       - run: composer lint
       - run: composer analyse
       - run: composer deptrac
@@ -77,7 +80,7 @@ jobs:
 
       - uses: ramsey/composer-install@v3
 
-      - run: vendor/bin/pest --coverage --min=98
+      - run: vendor/bin/pest --test-directory=packages --coverage --min=98
 
   benchmarks:
     name: Benchmarks still run

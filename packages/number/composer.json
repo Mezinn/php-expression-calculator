@@ -1,0 +1,33 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "mezinn/number",
+    "description": "Immutable, strictly typed integers and decimals of any size, on GMP, BCMath, or plain PHP.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "arbitrary-precision",
+        "bignum",
+        "biginteger",
+        "decimal",
+        "math"
+    ],
+    "authors": [
+        {
+            "name": "Danyil Mezin"
+        }
+    ],
+    "require": {
+        "php": "^8.3"
+    },
+    "suggest": {
+        "ext-bcmath": "Faster arithmetic when GMP is not available",
+        "ext-gmp": "The fastest arithmetic"
+    },
+    "autoload": {
+        "psr-4": {
+            "Mezinn\\Number\\": "src/"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

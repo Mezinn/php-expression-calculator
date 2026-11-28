@@ -5,8 +5,11 @@ includes:
 parameters:
     level: max
     paths:
-        - src
-        - benchmarks
+        - packages/number/src
+        - packages/number/benchmarks
+        - packages/money/src
+        - packages/expression/src
+        - packages/expression/benchmarks
     tmpDir: build/phpstan
     checkUninitializedProperties: true
     checkBenevolentUnionTypes: true
@@ -16,3 +19,10 @@ parameters:
     reportPossiblyNonexistentConstantArrayOffset: true
     reportPossiblyNonexistentGeneralArrayOffset: true
     reportUnmatchedIgnoredErrors: true
+    ignoreErrors:
+        # Limb indices in the native calculator are bounded by the algorithms themselves, and a
+        # check on every digit would cost more than the arithmetic. Tests compare the results
+        # with GMP and BCMath on random input instead.
+        -
+            identifier: offsetAccess.notFound
+            path: packages/number/src/Engine/NativeCalculator.php
