@@ -21,6 +21,13 @@ deptrac:
     - name: NumberEngine
       collectors:
         - { type: classNameRegex, value: '#^Mezinn\\Number\\Engine\\#' }
+    - name: NumberTypes
+      collectors:
+        - type: bool
+          must:
+            - { type: classNameRegex, value: '#^Mezinn\\Number\\#' }
+          must_not:
+            - { type: classNameRegex, value: '#^Mezinn\\Number\\(Engine\\|NumberException$)#' }
 
     - name: Exception
       collectors:
@@ -61,6 +68,7 @@ deptrac:
   ruleset:
     NumberContract: ~
     NumberEngine: [NumberContract]
+    NumberTypes: [NumberContract, NumberEngine]
     Exception: ~
     Number: [Exception, BrickMath]
     Money: [Exception, Number]
