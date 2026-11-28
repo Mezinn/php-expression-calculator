@@ -14,7 +14,7 @@ use Mezinn\Number\Engine\NumericString;
 final class Digits
 {
     /**
-     * @param numeric-string $digits decimal digits without a sign, possibly with leading zeros
+     * @param string $digits decimal digits without a sign, possibly with leading zeros
      *
      * @return numeric-string
      */
@@ -93,12 +93,12 @@ final class Digits
      * Multiplies by a power of ten by appending zeros.
      *
      * @param numeric-string $integer
-     * @param int<0, max> $places
+     * @param int $places zero or more
      *
      * @return numeric-string
      */
     public static function shift(string $integer, int $places): string
     {
-        return $integer === '0' || $places === 0 ? $integer : NumericString::of($integer . str_repeat('0', $places));
+        return $integer === '0' || $places <= 0 ? $integer : NumericString::of($integer . str_repeat('0', $places));
     }
 }

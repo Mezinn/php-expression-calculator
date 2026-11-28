@@ -22,6 +22,11 @@ final class RoundingNecessary extends DomainException implements NumberException
         ));
     }
 
+    public static function fraction(string $value): self
+    {
+        return new self(sprintf('%s has a fractional part; pass a rounding mode other than Unnecessary.', $value));
+    }
+
     public static function notWhole(): self
     {
         return new self('The quotient is not a whole number; pass a rounding mode other than Unnecessary.');

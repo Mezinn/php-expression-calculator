@@ -233,6 +233,11 @@ final readonly class Integer implements JsonSerializable, Stringable
         return (int) $this->value;
     }
 
+    public function toDecimal(): Decimal
+    {
+        return Decimal::of($this->value);
+    }
+
     /**
      * @return numeric-string
      */
