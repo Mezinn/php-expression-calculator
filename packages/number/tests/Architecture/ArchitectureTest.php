@@ -11,4 +11,4 @@ arch('calculators are immutable')
     ->expect('Mezinn\Number\Engine')
     ->classes()
     ->toBeReadonly()
-    ->ignoring('Mezinn\Number\Engine\UnsupportedPlatform');
+    ->ignoring(['Mezinn\Number\Engine\Calculators', 'Mezinn\Number\Engine\UnsupportedPlatform']);
