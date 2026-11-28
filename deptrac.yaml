@@ -12,7 +12,7 @@
 deptrac:
   cache_file: build/deptrac.cache
   paths:
-    - ./src
+    - ./packages/expression/src
   layers:
     - name: Exception
       collectors:

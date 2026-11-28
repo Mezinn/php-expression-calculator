@@ -284,7 +284,7 @@ branch that is not taken may legitimately refer to a value that is not there.
 | No `eval`, `unserialize`, `mt_rand`, debug output | Pest `security` and `php` presets |
 | Layers use only the layers below them: numbers, money, syntax, functions, evaluation, cache, API; brick/math only in `Decimal` | Deptrac ([`deptrac.yaml`](deptrac.yaml)), Pest architecture test |
 | Types, including implicit `mixed`, benevolent unions and unchecked array offsets | PHPStan at max level with strict and deprecation rules |
-| Algebraic laws, rounding bounds, allocation invariants, parse/print round trips, BCMath oracle | Seeded property tests in [`tests/Property`](tests/Property) |
+| Algebraic laws, rounding bounds, allocation invariants, parse/print round trips, BCMath oracle | Seeded property tests in [`tests/Property`](packages/expression/tests/Property) |
 | At least 98 % line coverage | CI |
 
 ```bash

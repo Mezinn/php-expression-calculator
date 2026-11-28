@@ -5,8 +5,8 @@ includes:
 parameters:
     level: max
     paths:
-        - src
-        - benchmarks
+        - packages/expression/src
+        - packages/expression/benchmarks
     tmpDir: build/phpstan
     checkUninitializedProperties: true
     checkBenevolentUnionTypes: true

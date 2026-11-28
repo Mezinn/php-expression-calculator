@@ -12,13 +12,13 @@
          beStrictAboutOutputDuringTests="true"
 >
     <testsuites>
-        <testsuite name="default">
-            <directory>tests</directory>
+        <testsuite name="expression">
+            <directory>packages/expression/tests</directory>
         </testsuite>
     </testsuites>
     <source>
         <include>
-            <directory>src</directory>
+            <directory>packages/expression/src</directory>
         </include>
     </source>
 </phpunit>
