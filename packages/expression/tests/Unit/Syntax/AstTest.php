@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Mezinn\ExpressionCalculator\Number\Decimal;
 use Mezinn\ExpressionCalculator\Syntax\Ast\BinaryOperation;
 use Mezinn\ExpressionCalculator\Syntax\Ast\BinaryOperator;
 use Mezinn\ExpressionCalculator\Syntax\Ast\BooleanLiteral;
@@ -16,6 +15,7 @@ use Mezinn\ExpressionCalculator\Syntax\Ast\UnaryOperation;
 use Mezinn\ExpressionCalculator\Syntax\Ast\UnaryOperator;
 use Mezinn\ExpressionCalculator\Syntax\Ast\Variable;
 use Mezinn\ExpressionCalculator\Syntax\Span;
+use Mezinn\Number\Decimal;
 
 it('dispatches every node to its visitor method', function (Node $node, string $expected): void {
     /** @implements NodeVisitor<string> */

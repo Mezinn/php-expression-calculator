@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Mezinn\ExpressionCalculator\Benchmarks;
 
-use Mezinn\ExpressionCalculator\Number\Decimal;
-use Mezinn\ExpressionCalculator\Number\RoundingMode;
+use Mezinn\Number\Decimal;
+use Mezinn\Number\RoundingMode;
 use PhpBench\Attributes\Subject;
 
 /**
@@ -19,9 +19,9 @@ final class DecimalBench
         $numbers = Expressions::numbers();
 
         Decimal::of($numbers['price'])
-            ->multipliedBy($numbers['qty'])
-            ->multipliedBy(Decimal::one()->plus($numbers['vat']))
-            ->minus($numbers['discount'])
+            ->multipliedBy(Decimal::of($numbers['qty']))
+            ->multipliedBy(Decimal::one()->plus(Decimal::of($numbers['vat'])))
+            ->minus(Decimal::of($numbers['discount']))
             ->toScale(2, RoundingMode::HalfUp);
     }
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Mezinn\ExpressionCalculator\Functions;
 
 use Mezinn\ExpressionCalculator\Money\Money;
-use Mezinn\ExpressionCalculator\Number\Decimal;
+use Mezinn\Number\Decimal;
 
 /**
  * The types of values in expressions, plus whole numbers, which functions may ask for.
@@ -67,8 +67,8 @@ enum Type
             self::Boolean => is_bool($value),
             self::Integer => $value instanceof Decimal
                 && $value->isInteger()
-                && $value->isGreaterThanOrEqualTo(PHP_INT_MIN)
-                && $value->isLessThanOrEqualTo(PHP_INT_MAX),
+                && $value->isGreaterThanOrEqualTo(Decimal::of(PHP_INT_MIN))
+                && $value->isLessThanOrEqualTo(Decimal::of(PHP_INT_MAX)),
         };
     }
 }

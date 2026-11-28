@@ -20,7 +20,7 @@
     ],
     "require": {
         "php": "^8.3",
-        "brick/math": "^1.0"
+        "mezinn/number": "^1.0"
     },
     "suggest": {
         "ext-bcmath": "Faster arithmetic when GMP is not available",

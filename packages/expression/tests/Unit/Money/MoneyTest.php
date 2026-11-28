@@ -6,13 +6,13 @@ use Mezinn\ExpressionCalculator\Money\Currency;
 use Mezinn\ExpressionCalculator\Money\CurrencyMismatch;
 use Mezinn\ExpressionCalculator\Money\InvalidCurrency;
 use Mezinn\ExpressionCalculator\Money\Money;
-use Mezinn\ExpressionCalculator\Number\Decimal;
-use Mezinn\ExpressionCalculator\Number\DivisionByZero;
-use Mezinn\ExpressionCalculator\Number\InvalidNumber;
-use Mezinn\ExpressionCalculator\Number\InvalidOperation;
-use Mezinn\ExpressionCalculator\Number\MathContext;
-use Mezinn\ExpressionCalculator\Number\RoundingMode;
-use Mezinn\ExpressionCalculator\Number\RoundingNecessary;
+use Mezinn\Number\Decimal;
+use Mezinn\Number\DivisionByZero;
+use Mezinn\Number\InvalidNumber;
+use Mezinn\Number\InvalidOperation;
+use Mezinn\Number\MathContext;
+use Mezinn\Number\RoundingMode;
+use Mezinn\Number\RoundingNecessary;
 
 describe('creating', function (): void {
     it('widens the amount to the minor unit', function (string|int $amount, string $currency, string $expected): void {
@@ -68,13 +68,13 @@ describe('arithmetic', function (): void {
     });
 
     it('multiplies without rounding', function (): void {
-        expect(Money::of('19.99', 'EUR')->multipliedBy('1.19')->toString())->toBe('23.7881 EUR')
-            ->and(Money::of('19.99', 'EUR')->multipliedBy(3)->toString())->toBe('59.97 EUR')
-            ->and(Money::of('10', 'EUR')->multipliedBy('0.5')->toString())->toBe('5.000 EUR');
+        expect(Money::of('19.99', 'EUR')->multipliedBy(Decimal::of('1.19'))->toString())->toBe('23.7881 EUR')
+            ->and(Money::of('19.99', 'EUR')->multipliedBy(Decimal::of(3))->toString())->toBe('59.97 EUR')
+            ->and(Money::of('10', 'EUR')->multipliedBy(Decimal::of('0.5'))->toString())->toBe('5.000 EUR');
     });
 
     it('divides with the precision of a context', function (string $amount, string $divisor, string $expected): void {
-        expect(Money::of($amount, 'EUR')->dividedBy($divisor, new MathContext())->toString())->toBe($expected);
+        expect(Money::of($amount, 'EUR')->dividedBy(Decimal::of($divisor), new MathContext())->toString())->toBe($expected);
     })->with([
         ['10.00', '4', '2.50 EUR'],
         ['10.00', '3', '3.33333333333333333333 EUR'],
@@ -82,7 +82,7 @@ describe('arithmetic', function (): void {
     ]);
 
     it('refuses to divide by zero', function (): void {
-        expect(fn(): Money => Money::of(10, 'EUR')->dividedBy(0, new MathContext()))->toThrow(DivisionByZero::class);
+        expect(fn(): Money => Money::of(10, 'EUR')->dividedBy(Decimal::zero(), new MathContext()))->toThrow(DivisionByZero::class);
     });
 
     it('negates and takes the absolute value', function (): void {

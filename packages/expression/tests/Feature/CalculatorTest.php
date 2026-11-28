@@ -13,10 +13,10 @@ use Mezinn\ExpressionCalculator\Functions\FunctionError;
 use Mezinn\ExpressionCalculator\Functions\FunctionRegistry;
 use Mezinn\ExpressionCalculator\Functions\InvalidFunction;
 use Mezinn\ExpressionCalculator\Money\Money;
-use Mezinn\ExpressionCalculator\Number\Decimal;
-use Mezinn\ExpressionCalculator\Number\MathContext;
-use Mezinn\ExpressionCalculator\Number\RoundingMode;
 use Mezinn\ExpressionCalculator\Syntax\SyntaxError;
+use Mezinn\Number\Decimal;
+use Mezinn\Number\MathContext;
+use Mezinn\Number\RoundingMode;
 
 describe('the shortcut', function (): void {
     it('evaluates with exact decimals', function (): void {
@@ -97,7 +97,7 @@ describe('compiling', function (): void {
 describe('custom functions', function (): void {
     it('adds functions without changing the original calculator', function (): void {
         $calculator = new Calculator();
-        $withVat = $calculator->withFunction('vat', fn(Money $net): Money => $net->multipliedBy('1.19'));
+        $withVat = $calculator->withFunction('vat', fn(Money $net): Money => $net->multipliedBy(Decimal::of('1.19')));
 
         expect($withVat->evaluate('round(vat(price) * qty)', ['price' => Money::of('19.99', 'EUR'), 'qty' => 3])->toString())->toBe('71.36 EUR')
             ->and(fn(): mixed => $calculator->compile('vat(price)'))->toThrow(UnknownFunction::class);
@@ -122,7 +122,7 @@ describe('custom functions', function (): void {
                 throw new FunctionError('A rate cannot be negative.');
             }
 
-            return $percent->dividedBy(100, 4, RoundingMode::HalfUp);
+            return $percent->dividedBy(Decimal::of(100), 4, RoundingMode::HalfUp);
         });
 
         expect($calculator->evaluate('rate(19)')->toString())->toBe('0.1900')
@@ -176,7 +176,7 @@ describe('caching', function (): void {
     it('shares the cache with derived calculators but checks calls against their own functions', function (): void {
         $cache = new InMemoryCache();
         $calculator = new Calculator(cache: $cache);
-        $withDouble = $calculator->withFunction('double', fn(Decimal $x): Decimal => $x->multipliedBy(2));
+        $withDouble = $calculator->withFunction('double', fn(Decimal $x): Decimal => $x->multipliedBy(Decimal::of(2)));
 
         expect($withDouble->evaluate('double(2)')->toString())->toBe('4')
             ->and(fn(): mixed => $calculator->compile('double(2)'))->toThrow(UnknownFunction::class)

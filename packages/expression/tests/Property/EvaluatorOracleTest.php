@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use Mezinn\ExpressionCalculator\Calculator;
-use Mezinn\ExpressionCalculator\Number\Decimal;
-use Mezinn\ExpressionCalculator\Number\MathContext;
-use Mezinn\ExpressionCalculator\Number\RoundingMode;
 use Mezinn\ExpressionCalculator\Tests\Support\RandomDecimals;
+use Mezinn\Number\Decimal;
+use Mezinn\Number\MathContext;
+use Mezinn\Number\RoundingMode;
 
 /**
  * Builds a random arithmetic expression over variables and computes its value with BCMath, an
- * implementation that shares no code with brick/math.
+ * implementation that shares no code with the native calculator.
  *
  * @param array<string, string> $variables filled with the values of the variables used
  *

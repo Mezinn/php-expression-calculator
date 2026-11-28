@@ -6,8 +6,8 @@ namespace Mezinn\ExpressionCalculator;
 
 use Mezinn\ExpressionCalculator\Evaluation\InvalidVariable;
 use Mezinn\ExpressionCalculator\Money\Money;
-use Mezinn\ExpressionCalculator\Number\Decimal;
 use Mezinn\ExpressionCalculator\Syntax\SourceError;
+use Mezinn\Number\Decimal;
 
 /**
  * Shortcuts for a calculator with the built-in functions and the default precision:

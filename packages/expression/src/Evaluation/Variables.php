@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Mezinn\ExpressionCalculator\Evaluation;
 
 use Mezinn\ExpressionCalculator\Money\Money;
-use Mezinn\ExpressionCalculator\Number\Decimal;
-use Mezinn\ExpressionCalculator\Number\InvalidNumber;
+use Mezinn\Number\Decimal;
+use Mezinn\Number\InvalidNumber;
 
 /**
  * The values of the variables of one evaluation, checked and converted up front.

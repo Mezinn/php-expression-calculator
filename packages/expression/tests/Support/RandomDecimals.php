@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Mezinn\ExpressionCalculator\Tests\Support;
 
-use Mezinn\ExpressionCalculator\Number\Decimal;
+use Mezinn\Number\Decimal;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
 

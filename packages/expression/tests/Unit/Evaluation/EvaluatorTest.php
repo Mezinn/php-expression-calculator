@@ -11,12 +11,12 @@ use Mezinn\ExpressionCalculator\Evaluation\Variables;
 use Mezinn\ExpressionCalculator\Evaluation\WrongArgumentCount;
 use Mezinn\ExpressionCalculator\Functions\Builtins;
 use Mezinn\ExpressionCalculator\Money\Money;
-use Mezinn\ExpressionCalculator\Number\Decimal;
-use Mezinn\ExpressionCalculator\Number\DivisionByZero;
-use Mezinn\ExpressionCalculator\Number\InvalidOperation;
-use Mezinn\ExpressionCalculator\Number\MathContext;
 use Mezinn\ExpressionCalculator\Syntax\Parser;
 use Mezinn\ExpressionCalculator\Syntax\SourceError;
+use Mezinn\Number\Decimal;
+use Mezinn\Number\DivisionByZero;
+use Mezinn\Number\InvalidOperation;
+use Mezinn\Number\MathContext;
 
 /**
  * Evaluates with the built-in functions and prints the result: "2.5", "true", "19.99 EUR".

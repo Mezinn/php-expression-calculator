@@ -11,12 +11,12 @@ use Mezinn\ExpressionCalculator\Evaluation\Variables;
 use Mezinn\ExpressionCalculator\Functions\FunctionRegistry;
 use Mezinn\ExpressionCalculator\Functions\Type;
 use Mezinn\ExpressionCalculator\Money\Money;
-use Mezinn\ExpressionCalculator\Number\Decimal;
-use Mezinn\ExpressionCalculator\Number\MathContext;
 use Mezinn\ExpressionCalculator\Syntax\Ast\Node;
 use Mezinn\ExpressionCalculator\Syntax\Printer;
 use Mezinn\ExpressionCalculator\Syntax\SourceError;
 use Mezinn\ExpressionCalculator\Syntax\VariableNames;
+use Mezinn\Number\Decimal;
+use Mezinn\Number\MathContext;
 use Stringable;
 
 /**

@@ -7,10 +7,10 @@ use Mezinn\ExpressionCalculator\Functions\FunctionError;
 use Mezinn\ExpressionCalculator\Functions\InvalidArgument;
 use Mezinn\ExpressionCalculator\Money\CurrencyMismatch;
 use Mezinn\ExpressionCalculator\Money\Money;
-use Mezinn\ExpressionCalculator\Number\Decimal;
-use Mezinn\ExpressionCalculator\Number\InvalidOperation;
-use Mezinn\ExpressionCalculator\Number\MathContext;
-use Mezinn\ExpressionCalculator\Number\RoundingMode;
+use Mezinn\Number\Decimal;
+use Mezinn\Number\InvalidOperation;
+use Mezinn\Number\MathContext;
+use Mezinn\Number\RoundingMode;
 
 /**
  * @param list<Decimal|Money|bool|string> $arguments strings become Decimals

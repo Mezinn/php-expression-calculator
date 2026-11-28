@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Mezinn\ExpressionCalculator\Number\Decimal;
 use Mezinn\ExpressionCalculator\Syntax\Ast\BinaryOperation;
 use Mezinn\ExpressionCalculator\Syntax\Ast\BinaryOperator;
 use Mezinn\ExpressionCalculator\Syntax\Ast\NumberLiteral;
@@ -11,6 +10,7 @@ use Mezinn\ExpressionCalculator\Syntax\Printer;
 use Mezinn\ExpressionCalculator\Syntax\Span;
 use Mezinn\ExpressionCalculator\Tests\Support\RandomTree;
 use Mezinn\ExpressionCalculator\Tests\Support\SExpression;
+use Mezinn\Number\Decimal;
 
 it('prints expressions in canonical form', function (string $expression, string $canonical): void {
     expect((new Printer())->print(Parser::parse($expression)))->toBe($canonical);

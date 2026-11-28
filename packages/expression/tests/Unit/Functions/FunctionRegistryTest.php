@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Mezinn\ExpressionCalculator\Functions\ExpressionFunction;
 use Mezinn\ExpressionCalculator\Functions\FunctionRegistry;
-use Mezinn\ExpressionCalculator\Number\Decimal;
+use Mezinn\Number\Decimal;
 
 it('finds functions by name', function (): void {
     $abs = ExpressionFunction::fromClosure('abs', fn(Decimal $x): Decimal => $x->abs());

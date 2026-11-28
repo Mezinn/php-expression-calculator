@@ -10,8 +10,6 @@ use Mezinn\ExpressionCalculator\Functions\FunctionRegistry;
 use Mezinn\ExpressionCalculator\Functions\Parameter;
 use Mezinn\ExpressionCalculator\Money\Currency;
 use Mezinn\ExpressionCalculator\Money\Money;
-use Mezinn\ExpressionCalculator\Number\Decimal;
-use Mezinn\ExpressionCalculator\Number\MathContext;
 use Mezinn\ExpressionCalculator\Syntax\Span;
 use Mezinn\ExpressionCalculator\Syntax\Token;
 
@@ -24,8 +22,6 @@ arch('strict')->preset()->strict();
 arch('values, trees and the calculator are immutable')
     ->expect([
         'Mezinn\ExpressionCalculator\Syntax\Ast',
-        Decimal::class,
-        MathContext::class,
         Currency::class,
         Money::class,
         Span::class,
@@ -39,10 +35,6 @@ arch('values, trees and the calculator are immutable')
     ])
     ->classes()
     ->toBeReadonly();
-
-arch('brick/math stays behind Decimal')
-    ->expect('Brick\Math')
-    ->toOnlyBeUsedIn('Mezinn\ExpressionCalculator\Number\Decimal');
 
 arch('exceptions are named for what went wrong, not for being exceptions')
     ->expect('Mezinn\ExpressionCalculator')

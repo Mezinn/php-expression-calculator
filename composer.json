@@ -10,8 +10,7 @@
         }
     ],
     "require": {
-        "php": "^8.3",
-        "brick/math": "^1.0"
+        "php": "^8.3"
     },
     "require-dev": {
         "ext-bcmath": "*",

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Mezinn\ExpressionCalculator\Functions;
 
 use Mezinn\ExpressionCalculator\Money\Money;
-use Mezinn\ExpressionCalculator\Number\Decimal;
+use Mezinn\Number\Decimal;
 
 /**
  * A parameter of an expression function, read from the closure's signature.

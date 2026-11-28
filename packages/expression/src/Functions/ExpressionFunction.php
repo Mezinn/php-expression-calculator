@@ -8,8 +8,9 @@ use Closure;
 use LogicException;
 use Mezinn\ExpressionCalculator\Exception\CalculatorException;
 use Mezinn\ExpressionCalculator\Money\Money;
-use Mezinn\ExpressionCalculator\Number\Decimal;
-use Mezinn\ExpressionCalculator\Number\MathContext;
+use Mezinn\Number\Decimal;
+use Mezinn\Number\MathContext;
+use Mezinn\Number\NumberException;
 use ReflectionFunction;
 use ReflectionIntersectionType;
 use ReflectionNamedType;
@@ -120,7 +121,7 @@ final readonly class ExpressionFunction
      * @param list<Decimal|Money|bool> $arguments
      *
      * @throws InvalidArgument if an argument has the wrong type
-     * @throws CalculatorException from the implementation, such as FunctionError or DivisionByZero
+     * @throws CalculatorException|NumberException from the implementation, such as FunctionError or DivisionByZero
      */
     public function call(array $arguments, MathContext $context): Decimal|Money|bool
     {

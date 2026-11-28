@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Mezinn\ExpressionCalculator\Money;
 
 use JsonSerializable;
-use Mezinn\ExpressionCalculator\Number\Decimal;
-use Mezinn\ExpressionCalculator\Number\DivisionByZero;
-use Mezinn\ExpressionCalculator\Number\InvalidNumber;
-use Mezinn\ExpressionCalculator\Number\InvalidOperation;
-use Mezinn\ExpressionCalculator\Number\MathContext;
-use Mezinn\ExpressionCalculator\Number\RoundingMode;
-use Mezinn\ExpressionCalculator\Number\RoundingNecessary;
+use Mezinn\Number\Decimal;
+use Mezinn\Number\DivisionByZero;
+use Mezinn\Number\InvalidNumber;
+use Mezinn\Number\InvalidOperation;
+use Mezinn\Number\MathContext;
+use Mezinn\Number\RoundingMode;
+use Mezinn\Number\RoundingNecessary;
 use Stringable;
 
 /**
@@ -35,7 +35,10 @@ final readonly class Money implements JsonSerializable, Stringable
      */
     public static function of(Decimal|int|string $amount, Currency|string $currency): self
     {
-        return self::create(Decimal::of($amount), $currency instanceof Currency ? $currency : Currency::of($currency));
+        return self::create(
+            $amount instanceof Decimal ? $amount : Decimal::of($amount),
+            $currency instanceof Currency ? $currency : Currency::of($currency),
+        );
     }
 
     /**
@@ -89,10 +92,7 @@ final readonly class Money implements JsonSerializable, Stringable
         return new self($this->amount->minus($that->amount), $this->currency);
     }
 
-    /**
-     * @throws InvalidNumber if the factor is a string that is not a decimal number
-     */
-    public function multipliedBy(Decimal|int|string $factor): self
+    public function multipliedBy(Decimal $factor): self
     {
         return self::create($this->amount->multipliedBy($factor), $this->currency);
     }
@@ -102,12 +102,11 @@ final readonly class Money implements JsonSerializable, Stringable
      * places: 10.00 EUR / 4 is 2.50 EUR, 10.00 EUR / 3 is 3.33333333333333333333 EUR.
      *
      * @throws DivisionByZero
-     * @throws InvalidNumber if the divisor is a string that is not a decimal number
      * @throws RoundingNecessary if the context does not allow rounding and the quotient is inexact
      */
-    public function dividedBy(Decimal|int|string $divisor, MathContext $context): self
+    public function dividedBy(Decimal $divisor, MathContext $context): self
     {
-        return self::create($context->divide($this->amount, Decimal::of($divisor)), $this->currency);
+        return self::create($context->divide($this->amount, $divisor), $this->currency);
     }
 
     public function negated(): self
@@ -193,10 +192,11 @@ final readonly class Money implements JsonSerializable, Stringable
 
         $parts = [];
         $allocated = Decimal::zero();
+        $whole = Decimal::of($total);
         foreach (array_values($ratios) as $index => $ratio) {
-            $product = $units->multipliedBy($ratio);
-            $share = $product->dividedBy($total, 0, RoundingMode::Down);
-            $parts[] = ['index' => $index, 'share' => $share, 'remainder' => $product->remainder($total)];
+            $product = $units->multipliedBy(Decimal::of($ratio));
+            $share = $product->dividedBy($whole, 0, RoundingMode::Down);
+            $parts[] = ['index' => $index, 'share' => $share, 'remainder' => $product->remainder($whole)];
             $allocated = $allocated->plus($share);
         }
 
@@ -213,12 +213,12 @@ final readonly class Money implements JsonSerializable, Stringable
             $extra[$part['index']] = true;
         }
 
-        $sign = $this->isNegative() ? -1 : 1;
+        $sign = Decimal::of($this->isNegative() ? -1 : 1);
 
         return array_map(
             fn(array $part): self => self::create(
                 $part['share']
-                    ->plus(isset($extra[$part['index']]) ? 1 : 0)
+                    ->plus(isset($extra[$part['index']]) ? Decimal::one() : Decimal::zero())
                     ->multipliedBy($sign)
                     ->dividedBy($perUnit, $this->currency->fractionDigits, RoundingMode::Unnecessary),
                 $this->currency,

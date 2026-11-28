@@ -6,7 +6,7 @@ namespace Mezinn\ExpressionCalculator\Evaluation;
 
 use InvalidArgumentException;
 use Mezinn\ExpressionCalculator\Exception\CalculatorException;
-use Mezinn\ExpressionCalculator\Number\InvalidNumber;
+use Mezinn\Number\InvalidNumber;
 
 /**
  * A value passed for a variable cannot be used in expressions.

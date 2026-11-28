@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Mezinn\ExpressionCalculator\Syntax\Ast;
 
-use Mezinn\ExpressionCalculator\Number\Decimal;
 use Mezinn\ExpressionCalculator\Syntax\Span;
+use Mezinn\Number\Decimal;
 
 /**
  * A number written in the expression, such as 19.99.

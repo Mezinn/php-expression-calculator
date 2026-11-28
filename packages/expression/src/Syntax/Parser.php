@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Mezinn\ExpressionCalculator\Syntax;
 
 use LogicException;
-use Mezinn\ExpressionCalculator\Number\Decimal;
-use Mezinn\ExpressionCalculator\Number\InvalidNumber;
 use Mezinn\ExpressionCalculator\Syntax\Ast\BinaryOperation;
 use Mezinn\ExpressionCalculator\Syntax\Ast\BinaryOperator;
 use Mezinn\ExpressionCalculator\Syntax\Ast\BooleanLiteral;
@@ -18,6 +16,8 @@ use Mezinn\ExpressionCalculator\Syntax\Ast\Precedence;
 use Mezinn\ExpressionCalculator\Syntax\Ast\UnaryOperation;
 use Mezinn\ExpressionCalculator\Syntax\Ast\UnaryOperator;
 use Mezinn\ExpressionCalculator\Syntax\Ast\Variable;
+use Mezinn\Number\Decimal;
+use Mezinn\Number\InvalidNumber;
 
 /**
  * Turns an expression into a tree with a Pratt parser.

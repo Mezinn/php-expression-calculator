@@ -6,9 +6,9 @@ namespace Mezinn\ExpressionCalculator\Functions;
 
 use Closure;
 use Mezinn\ExpressionCalculator\Money\Money;
-use Mezinn\ExpressionCalculator\Number\Decimal;
-use Mezinn\ExpressionCalculator\Number\MathContext;
-use Mezinn\ExpressionCalculator\Number\RoundingMode;
+use Mezinn\Number\Decimal;
+use Mezinn\Number\MathContext;
+use Mezinn\Number\RoundingMode;
 
 /**
  * The functions every calculator starts with.
@@ -59,7 +59,7 @@ final class Builtins
             'round' => static fn(MathContext $context, Decimal|Money $value, ?int $places = null): Decimal|Money => self::round($value, $places, $context->rounding),
             'floor' => static fn(Decimal|Money $value, ?int $places = null): Decimal|Money => self::round($value, $places, RoundingMode::Floor),
             'ceil' => static fn(Decimal|Money $value, ?int $places = null): Decimal|Money => self::round($value, $places, RoundingMode::Ceiling),
-            'sqrt' => static fn(MathContext $context, Decimal $value): Decimal => $context->sqrt($value),
+            'sqrt' => static fn(MathContext $context, Decimal $value): Decimal => $context->squareRoot($value),
         ];
     }
 

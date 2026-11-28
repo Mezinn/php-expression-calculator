@@ -14,10 +14,10 @@ use Mezinn\ExpressionCalculator\Functions\ExpressionFunction;
 use Mezinn\ExpressionCalculator\Functions\FunctionRegistry;
 use Mezinn\ExpressionCalculator\Functions\InvalidFunction;
 use Mezinn\ExpressionCalculator\Money\Money;
-use Mezinn\ExpressionCalculator\Number\Decimal;
-use Mezinn\ExpressionCalculator\Number\MathContext;
 use Mezinn\ExpressionCalculator\Syntax\Parser;
 use Mezinn\ExpressionCalculator\Syntax\SourceError;
+use Mezinn\Number\Decimal;
+use Mezinn\Number\MathContext;
 
 /**
  * Compiles and evaluates expressions with a set of functions and a precision. Immutable: the

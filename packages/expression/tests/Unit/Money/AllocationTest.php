@@ -5,7 +5,8 @@ declare(strict_types=1);
 use Mezinn\ExpressionCalculator\Money\Currency;
 use Mezinn\ExpressionCalculator\Money\InvalidAllocation;
 use Mezinn\ExpressionCalculator\Money\Money;
-use Mezinn\ExpressionCalculator\Number\RoundingMode;
+use Mezinn\Number\Decimal;
+use Mezinn\Number\RoundingMode;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
 
@@ -81,9 +82,9 @@ it('always adds up and is never more than a unit away from the exact share', fun
         ->and($sum->isEqualTo($amount))->toBeTrue();
 
     foreach ($parts as $index => $part) {
-        $exact = $amount->amount()->multipliedBy($ratios[$index])->dividedBy($total, 10, RoundingMode::HalfUp);
+        $exact = $amount->amount()->multipliedBy(Decimal::of($ratios[$index]))->dividedBy(Decimal::of($total), 10, RoundingMode::HalfUp);
 
         expect($part->isRounded())->toBeTrue()
-            ->and($part->amount()->minus($exact)->abs()->isLessThan('0.01'))->toBeTrue();
+            ->and($part->amount()->minus($exact)->abs()->isLessThan(Decimal::of('0.01')))->toBeTrue();
     }
 })->with(range(1, 200));

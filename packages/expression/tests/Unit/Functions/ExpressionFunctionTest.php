@@ -6,9 +6,9 @@ use Mezinn\ExpressionCalculator\Functions\ExpressionFunction;
 use Mezinn\ExpressionCalculator\Functions\InvalidArgument;
 use Mezinn\ExpressionCalculator\Functions\InvalidFunction;
 use Mezinn\ExpressionCalculator\Money\Money;
-use Mezinn\ExpressionCalculator\Number\Decimal;
-use Mezinn\ExpressionCalculator\Number\MathContext;
-use Mezinn\ExpressionCalculator\Number\RoundingMode;
+use Mezinn\Number\Decimal;
+use Mezinn\Number\MathContext;
+use Mezinn\Number\RoundingMode;
 
 describe('signatures', function (): void {
     it('reads the number of arguments from the closure', function (Closure $closure, int $min, ?int $max, string $arity): void {
@@ -67,7 +67,7 @@ describe('signatures', function (): void {
 
 describe('calls', function (): void {
     it('passes the arguments and returns the result', function (): void {
-        $vat = ExpressionFunction::fromClosure('vat', fn(Money $net, Decimal $rate): Money => $net->multipliedBy($rate->plus(1)));
+        $vat = ExpressionFunction::fromClosure('vat', fn(Money $net, Decimal $rate): Money => $net->multipliedBy($rate->plus(Decimal::one())));
 
         $result = $vat->call([Money::of('100', 'EUR'), Decimal::of('0.19')], new MathContext());
 

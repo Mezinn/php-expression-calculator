@@ -5,8 +5,8 @@ declare(strict_types=1);
 use Mezinn\ExpressionCalculator\Evaluation\InvalidVariable;
 use Mezinn\ExpressionCalculator\Evaluation\Variables;
 use Mezinn\ExpressionCalculator\Money\Money;
-use Mezinn\ExpressionCalculator\Number\Decimal;
-use Mezinn\ExpressionCalculator\Number\InvalidNumber;
+use Mezinn\Number\Decimal;
+use Mezinn\Number\InvalidNumber;
 
 it('turns numeric strings and ints into decimals', function (): void {
     $variables = Variables::from(['price' => '19.99', 'qty' => 3]);
