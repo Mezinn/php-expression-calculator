@@ -19,6 +19,9 @@
             <directory>packages/expression/tests</directory>
         </testsuite>
     </testsuites>
+    <php>
+        <ini name="memory_limit" value="512M"/>
+    </php>
     <source>
         <include>
             <directory>packages/number/src</directory>
