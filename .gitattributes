@@ -2,6 +2,7 @@
 
 /.editorconfig export-ignore
 /.gitattributes export-ignore
+/.github export-ignore
 /.gitignore export-ignore
 /benchmarks export-ignore
 /deptrac.yaml export-ignore

@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Coding standard, static analysis, layers
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, gmp
+          coverage: none
+
+      - uses: ramsey/composer-install@v3
+
+      - run: composer lint
+      - run: composer analyse
+      - run: composer deptrac
+
+  tests:
+    name: PHP ${{ matrix.php }}, ${{ matrix.arithmetic }}, ${{ matrix.dependencies }} dependencies
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
+        arithmetic: [gmp]
+        dependencies: [highest]
+        include:
+          - { php: '8.3', arithmetic: gmp, dependencies: lowest }
+          # brick/math uses GMP, then BCMath, then plain PHP: run the suite on each.
+          - { php: '8.5', arithmetic: bcmath, dependencies: highest }
+          - { php: '8.5', arithmetic: native, dependencies: highest }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: ${{ matrix.arithmetic == 'gmp' && 'bcmath, gmp' || matrix.arithmetic == 'bcmath' && 'bcmath, :gmp' || ':bcmath, :gmp' }}
+          coverage: none
+
+      - uses: ramsey/composer-install@v3
+        with:
+          dependency-versions: ${{ matrix.dependencies }}
+          # Only the property test that uses BCMath as an oracle needs it; it skips itself.
+          composer-options: ${{ matrix.arithmetic == 'native' && '--ignore-platform-req=ext-bcmath' || '' }}
+
+      - run: composer test
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, gmp
+          coverage: pcov
+          ini-values: memory_limit=1G
+
+      - uses: ramsey/composer-install@v3
+
+      - run: vendor/bin/pest --coverage --min=98
+
+  benchmarks:
+    name: Benchmarks still run
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, gmp
+          coverage: none
+
+      - uses: ramsey/composer-install@v3
+
+      # Timings on shared runners mean little; this only keeps the benchmarks from rotting.
+      - run: vendor/bin/phpbench run --revs=1 --iterations=1 --warmup=1 --retry-threshold=100 --progress=none --stop-on-error
