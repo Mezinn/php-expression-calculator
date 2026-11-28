@@ -25,17 +25,20 @@
         "psr/simple-cache": "^3.0"
     },
     "replace": {
-        "mezinn/expression-calculator": "self.version"
+        "mezinn/expression-calculator": "self.version",
+        "mezinn/number": "self.version"
     },
     "autoload": {
         "psr-4": {
-            "Mezinn\\ExpressionCalculator\\": "packages/expression/src/"
+            "Mezinn\\ExpressionCalculator\\": "packages/expression/src/",
+            "Mezinn\\Number\\": "packages/number/src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
             "Mezinn\\ExpressionCalculator\\Benchmarks\\": "packages/expression/benchmarks/",
-            "Mezinn\\ExpressionCalculator\\Tests\\": "packages/expression/tests/"
+            "Mezinn\\ExpressionCalculator\\Tests\\": "packages/expression/tests/",
+            "Mezinn\\Number\\Tests\\": "packages/number/tests/"
         }
     },
     "scripts": {

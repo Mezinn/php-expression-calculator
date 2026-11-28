@@ -12,8 +12,16 @@
 deptrac:
   cache_file: build/deptrac.cache
   paths:
+    - ./packages/number/src
     - ./packages/expression/src
   layers:
+    - name: NumberContract
+      collectors:
+        - { type: classNameRegex, value: '#^Mezinn\\Number\\NumberException$#' }
+    - name: NumberEngine
+      collectors:
+        - { type: classNameRegex, value: '#^Mezinn\\Number\\Engine\\#' }
+
     - name: Exception
       collectors:
         - { type: classNameRegex, value: '#^Mezinn\\ExpressionCalculator\\Exception\\#' }
@@ -51,6 +59,8 @@ deptrac:
         - { type: classNameRegex, value: '#^Psr\\SimpleCache\\#' }
 
   ruleset:
+    NumberContract: ~
+    NumberEngine: [NumberContract]
     Exception: ~
     Number: [Exception, BrickMath]
     Money: [Exception, Number]
